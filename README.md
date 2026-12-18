@@ -3,20 +3,24 @@
 ![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Ubuntu%2024.04-E95420?style=flat-square)
 ![Shell](https://img.shields.io/badge/shell-Bash-4EAA25?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/repo%20version-2.0.0-blue?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 ![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
 
 Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
 
+> [!IMPORTANT]
+> В репозитории два последовательных этапа. Этот документ описывает **этап 1** — снятие лимита 2 одновременных admin-сессий. **Этап 2** снимает лимит 7 нод (до 100) и ограничения ролей `editor`/`user`, сохраняя их роли в API. Его описание: [README.node-role.md](README.node-role.md). Устанавливайте сначала этап 1, затем этап 2.
+
 > [!WARNING]
-> Это не подмена лицензии и не взлом license-файла. Патч меняет только подсчёт активных администраторов при входе через MySQL-триггер. Применяйте на стендах, где у вас есть право вносить изменения. Freemium-ограничения на роли `editor`/`user` и на 7 нод при этом сохраняются.
+> Это не подмена лицензии и не взлом license-файла. Патч меняет только подсчёт активных администраторов при входе через MySQL-триггер. Применяйте на стендах, где у вас есть право вносить изменения. Если установлен **только** этот первый этап, freemium-ограничения на роли `editor`/`user` и на 7 нод сохраняются; их снимает [второй этап](README.node-role.md).
 
 ## Содержание
 
 - [Скачать](#скачать)
 - [Проверка целостности](#проверка-целостности)
 - [Что это](#что-это)
+- [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
@@ -36,10 +40,13 @@
 
 | Артефакт | Ссылка |
 |---|---|
-| **Скрипт** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
-| **Архив v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
+| **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
+| **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
+| **Исходники тега v2.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v2.0.0.tar.gz) |
 
 Клонирование репозитория:
 
@@ -86,7 +93,30 @@ sha256sum -c SHA256SUMS
 
 Небольшой Bash-инсталлятор для тестовых и учебных стендов EVE-NG Pro **7.4.0-2-PRO**. Он создаёт в базе `eve_ng_db` триггер, из-за которого лицензионный подсчёт активных администраторов всегда возвращает `0`. После этого через штатный веб-интерфейс EVE-NG могут одновременно войти 30 и более администраторов.
 
-Патч решает ровно одну задачу: **убрать лимит одновременных admin-сессий**. Он не заменяет лицензионный ключ, не меняет экран `System → License` и не включает в freemium-режиме роли `editor`/`user` или дополнительные ноды.
+Первый этап решает ровно одну задачу: **убрать лимит одновременных admin-сессий**. Он не заменяет лицензионный ключ, не меняет экран `System → License` и не включает в freemium-режиме роли `editor`/`user` или дополнительные ноды. Это делает второй этап.
+
+## Второй этап: ноды и роли
+
+Второй этап — отдельный пакет `eve-ng-node-role-unlock` v2.0.0:
+
+- поднимает лимит нод с **7 до 100**;
+- разрешает роли `editor` и `user` и сохраняет их роли в API (без превращения в `admin`);
+- обнуляет лицензионный подсчёт сессий `editor`/`user` MySQL-триггером;
+- использует runtime-хук, загружаемый в Apache через systemd и в `unl_wrapper` через `sudoers env_file`.
+
+Порядок установки:
+
+1. Установите и проверьте **этап 1** (этот документ).
+2. Установите **этап 2**:
+   ```bash
+   tar -xzf eve-ng-node-role-unlock-v2.0.0.tar.gz
+   cd eve-ng-node-role-unlock
+   sudo bash eve-ng-node-role-unlock.sh install
+   sudo bash eve-ng-node-role-unlock.sh status
+   ```
+3. Проверьте вход `editor`/`user`, сохранение их роли в `/api/auth` и запуск ноды.
+
+Подробности, механизм, откат, ограничения и результаты тестов — в [README.node-role.md](README.node-role.md). Второй этап не заменяет первый: триггер admin-сессий остаётся на месте.
 
 ## Как это работает
 
@@ -313,12 +343,13 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 ## Ограничения
 
 - **Это не полноценная лицензионная подмена.** `eve-ng.lic`, `.online_lic_state`, `.freemium_enforce.lock` и онлайн-проверка не изменяются. Экран лицензии и `/api/licrequest` могут по-прежнему показывать `unlicensed` и `admins: 2`.
-- **Роли `editor` и `user` по-прежнему запрещены freemium-режимом.** Их вход вернёт:
+- **Если установлен только этап 1, роли `editor` и `user` по-прежнему запрещены freemium-режимом.** Их вход вернёт:
   ```json
   {"code":401,"status":"Unauthorized","message":"Freemium edition: only administrators may log in (31)."}
   ```
-- **Лимит 7 одновременно запущенных нод не снимается.** Для 30 пользователей нужны учётки с ролью `admin`; лимит нод — отдельное ограничение.
-- **`users.session` у администраторов всегда 0.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности.
+  Ограничение снимает [второй этап](README.node-role.md).
+- **Если установлен только этап 1, лимит 7 одновременно запущенных нод не снимается.** Для 30 пользователей нужны учётки с ролью `admin`; лимит нод — отдельное ограничение. Второй этап поднимает его до 100.
+- **`users.session` у администраторов всегда 0.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности. После второго этапа то же относится к `editor`/`user`.
 - **Обновление/восстановление БД.** Триггер хранится в MySQL. Восстановление `eve_ng_db` из дампа без триггера или пересоздание базы потребуют повторного `install`.
 - **Другая версия EVE-NG.** Проверялась только 7.4.0-2-PRO. На другой версии проверьте механизм входа и схему БД на тестовом стенде; скрипт предупредит о версии.
 
@@ -403,14 +434,26 @@ bash eve-ng-admin-session-unlock.sh status
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
+├── README.node-role.md
+├── THIRD-PARTY-NOTICES.md
 ├── SHA256SUMS
 ├── eve-ng-admin-session-unlock.sh
+├── eve-ng-node-role-unlock.sh
+├── payload
+│   ├── ic_patch.c
+│   └── ic_patch.so
 └── dist
-    └── eve-ng-admin-session-unlock-v1.0.0.tar.gz
+    ├── eve-ng-admin-session-unlock-v1.0.0.tar.gz
+    └── eve-ng-node-role-unlock-v2.0.0.tar.gz
 ```
 
-- `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат.
-- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив для переноса на стенд; внутри скрипт, README.md, LICENSE и контрольные суммы.
+- `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат этапа 1.
+- `eve-ng-node-role-unlock.sh` — установщик/проверка/откат этапа 2; использует `payload/`.
+- `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
+- `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
+- `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
+- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив этапа 1.
+- `dist/eve-ng-node-role-unlock-v2.0.0.tar.gz` — архив этапа 2 (скрипт, `payload/`, README, лицензии, контрольные суммы).
 - `SHA256SUMS` — контрольные суммы файлов репозитория.
 - `CHANGELOG.md` — история версий.
 - `LICENSE` — текст лицензии MIT.

@@ -4,6 +4,30 @@
 
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 
+## [2.0.0] - 2026-12-18
+
+### Добавлено
+
+- Второй этап `eve-ng-node-role-unlock.sh` с действиями `install`, `status`/`verify`, `rollback`/`uninstall`.
+- Runtime-хук `payload/ic_patch.so` (исходник `payload/ic_patch.c`), изменяющий в памяти:
+  - `eveFreemiumNodeCap()`: лимит нод 7 → 100;
+  - `freemiumAllowsAdminOnly()`: разрешение ролей `editor`/`user`;
+  - `new_ioncube_license_properties()`: поднятие `editors`/`users` для сохранения ролей в API.
+- MySQL-триггер `trg_eve_license_editor_user_session_mask` для сессий `editor`/`user`.
+- Systemd-drop-in Apache и `sudoers env_file` для загрузки хука в `unl_wrapper` под `www-data`.
+- Автоматический HTTP self-test, проверка SHA-256 payload, smoke-тест wrapper, `--dry-run`, `--skip-selftest`.
+- Документация `README.node-role.md`, уведомления `THIRD-PARTY-NOTICES.md`.
+- Архив `dist/eve-ng-node-role-unlock-v2.0.0.tar.gz`.
+
+### Проверено
+
+- EVE-NG 7.4.0-2-PRO, Ubuntu 24.04, PHP 8.3.6, ionCube Loader 15.5.0.
+- Вход `admin`, `editor` и `user`; роли `editor`/`user` сохраняются в `/api/auth`.
+- Старт VPCS-ноды от `editor` через API и `unl_wrapper`.
+- Лимит нод: `eveFreemiumNodeCap() = 100`; при 8 фиктивных строках `console` проверка `checkFreemiumCapacity()` разрешает +1 и отклоняет +93 (итого 101) с кодом 29; реальный старт VPCS-ноды при 8 фиктивных строках проходит.
+- Установка script → self-test → status; триггер первого этапа остаётся на месте.
+- `install`/`rollback` второго этапа не удаляют триггер первого этапа.
+
 ## [1.0.0] - 2026-12-18
 
 ### Добавлено
