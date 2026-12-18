@@ -4,6 +4,7 @@
 ![Platform](https://img.shields.io/badge/platform-Ubuntu%2024.04-E95420?style=flat-square)
 ![Shell](https://img.shields.io/badge/shell-Bash-4EAA25?style=flat-square)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 ![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
 
 Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
@@ -28,6 +29,7 @@
 - [Безопасность](#безопасность)
 - [Структура репозитория](#структура-репозитория)
 - [Changelog](#changelog)
+- [Лицензия](#лицензия)
 - [Дисклеймер](#дисклеймер)
 
 ## Скачать
@@ -35,7 +37,7 @@
 | Артефакт | Ссылка |
 |---|---|
 | **Скрипт** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
-| **Архив v1.0.0** (скрипт + документация) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Архив v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
 
@@ -78,7 +80,7 @@ cd eve-ng-admin-session-unlock
 sha256sum -c SHA256SUMS
 ```
 
-Внутренний `SHA256SUMS` покрывает скрипт и README.md.
+Внутренний `SHA256SUMS` покрывает скрипт, README.md и LICENSE.
 
 ## Что это
 
@@ -399,6 +401,7 @@ bash eve-ng-admin-session-unlock.sh status
 .
 ├── .gitattributes
 ├── CHANGELOG.md
+├── LICENSE
 ├── README.md
 ├── SHA256SUMS
 ├── eve-ng-admin-session-unlock.sh
@@ -407,14 +410,19 @@ bash eve-ng-admin-session-unlock.sh status
 ```
 
 - `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат.
-- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив для переноса на стенд; внутри скрипт, README и контрольные суммы.
+- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив для переноса на стенд; внутри скрипт, README.md, LICENSE и контрольные суммы.
 - `SHA256SUMS` — контрольные суммы файлов репозитория.
 - `CHANGELOG.md` — история версий.
+- `LICENSE` — текст лицензии MIT.
 - `.gitattributes` — фиксация LF для shell-скриптов и Markdown.
 
 ## Changelog
 
 См. [CHANGELOG.md](CHANGELOG.md).
+
+## Лицензия
+
+Проект распространяется под лицензией **MIT**. Полный текст — в [LICENSE](LICENSE).
 
 ## Дисклеймер
 
