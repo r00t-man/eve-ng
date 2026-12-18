@@ -1,0 +1,421 @@
+# EVE-NG Admin Session Unlock
+
+![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Ubuntu%2024.04-E95420?style=flat-square)
+![Shell](https://img.shields.io/badge/shell-Bash-4EAA25?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
+![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
+
+Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
+
+> [!WARNING]
+> Это не подмена лицензии и не взлом license-файла. Патч меняет только подсчёт активных администраторов при входе через MySQL-триггер. Применяйте на стендах, где у вас есть право вносить изменения. Freemium-ограничения на роли `editor`/`user` и на 7 нод при этом сохраняются.
+
+## Содержание
+
+- [Скачать](#скачать)
+- [Проверка целостности](#проверка-целостности)
+- [Что это](#что-это)
+- [Как это работает](#как-это-работает)
+- [Возможности](#возможности)
+- [Совместимость](#совместимость)
+- [Требования](#требования)
+- [Установка](#установка)
+- [Проверка](#проверка)
+- [Откат](#откат)
+- [Ограничения](#ограничения)
+- [Диагностика](#диагностика)
+- [Безопасность](#безопасность)
+- [Структура репозитория](#структура-репозитория)
+- [Changelog](#changelog)
+- [Дисклеймер](#дисклеймер)
+
+## Скачать
+
+| Артефакт | Ссылка |
+|---|---|
+| **Скрипт** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
+| **Архив v1.0.0** (скрипт + документация) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
+| **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
+
+Клонирование репозитория:
+
+```bash
+git clone https://github.com/r00t-man/eve-ng.git
+cd eve-ng
+```
+
+Если репозиторий приватный, используйте `git clone` или скачивание через GitHub со своей учётной записью.
+
+## Проверка целостности
+
+### Файлы репозитория
+
+После клонирования:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+### Скачанный архив
+
+Скачайте `SHA256SUMS` и архив в один каталог. В `SHA256SUMS` строка архива имеет путь `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz`. Проверьте хеш:
+
+```bash
+grep 'dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz' SHA256SUMS
+sha256sum eve-ng-admin-session-unlock-v1.0.0.tar.gz
+```
+
+Хеши должны совпасть.
+
+### Содержимое архива
+
+После распаковки:
+
+```bash
+cd eve-ng-admin-session-unlock
+sha256sum -c SHA256SUMS
+```
+
+Внутренний `SHA256SUMS` покрывает скрипт и README.md.
+
+## Что это
+
+Небольшой Bash-инсталлятор для тестовых и учебных стендов EVE-NG Pro **7.4.0-2-PRO**. Он создаёт в базе `eve_ng_db` триггер, из-за которого лицензионный подсчёт активных администраторов всегда возвращает `0`. После этого через штатный веб-интерфейс EVE-NG могут одновременно войти 30 и более администраторов.
+
+Патч решает ровно одну задачу: **убрать лимит одновременных admin-сессий**. Он не заменяет лицензионный ключ, не меняет экран `System → License` и не включает в freemium-режиме роли `editor`/`user` или дополнительные ноды.
+
+## Как это работает
+
+Ограничение задаётся не строкой `max=2` в конфиге. При входе EVE-NG проверяет количество активных администраторов SQL-запросом:
+
+```sql
+SELECT COUNT(session) AS nb
+FROM users
+WHERE role = 'admin'
+  AND session > UNIX_TIMESTAMP() - 60;
+```
+
+Если результат превышает лимит из лицензии (для freemium это 2), только что созданная сессия откатывается, а API отвечает:
+
+```json
+{"code":402,"data":{"reason":"Insufficient Licenses"}}
+```
+
+Патч ставит `BEFORE UPDATE`-триггер на таблицу `users`:
+
+```sql
+CREATE TRIGGER trg_eve_license_admin_session_mask
+BEFORE UPDATE ON users
+FOR EACH ROW
+SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 0, NEW.session);
+```
+
+Что происходит при входе администратора:
+
+```text
+POST /api/auth/login
+        │
+        ▼
+UPDATE users SET session = <now>, cookie = ...
+        │
+        ▼
+BEFORE UPDATE trigger: NEW.session = 0
+        │
+        ├──► users_session_mem: сохраняется реальная активная сессия
+        │
+        ▼
+SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
+        │
+        ▼
+200 OK; cookie выдаётся, пользователь работает
+```
+
+Активные сессии продолжают храниться в `users_session_mem`; именно её использует авторизация по cookie. Поле `users.session` у администраторов остаётся `0`, поэтому лицензионный счётчик видит `0`. Это нормальное состояние для данного патча.
+
+Штатные файлы не меняются: `eve-ng.lic`, `.online_lic_state`, `.freemium_enforce.lock`, `functions.php`, `api.php`, ionCube-код и сервисы `licserver`/`eve-helper` остаются штатными. Изменение находится только в MySQL.
+
+## Возможности
+
+- Идемпотентная установка: повторный запуск не меняет уже корректный триггер.
+- Проверка состояния до и после установки.
+- `--dry-run` — показать действия без изменения базы.
+- `--force` — заменить триггер с тем же именем, если его определение отличается.
+- Автоматическая проверка версии EVE-NG и наличия таблиц/колонок.
+- Откат одной командой.
+- Не требует правки файлов EVE-NG и переустановки пакетов.
+- Протестировано на 30 одновременных admin-сессиях и на цикле install → status → rollback → install.
+- Технические сообщения скрипта — на английском (для логов и автоматизации); документация — на русском.
+
+### Команды
+
+| Команда | Назначение |
+|---|---|
+| `bash eve-ng-admin-session-unlock.sh install` | Создать триггер (действие по умолчанию) |
+| `bash eve-ng-admin-session-unlock.sh status` | Показать состояние и активные сессии; код `0`, если патч установлен |
+| `bash eve-ng-admin-session-unlock.sh rollback` | Удалить триггер и вернуть штатный лимит |
+| `bash eve-ng-admin-session-unlock.sh --dry-run install` | Показать, что будет сделано, без изменений |
+| `bash eve-ng-admin-session-unlock.sh --force install` | Заменить конфликтующий триггер с тем же именем |
+| `bash eve-ng-admin-session-unlock.sh --database eve_ng_db status` | Указать имя базы (по умолчанию `eve_ng_db`) |
+
+## Совместимость
+
+| Компонент | Проверено |
+|---|---|
+| EVE-NG | 7.4.0-2-PRO |
+| ОС | Ubuntu 24.04 |
+| MySQL | 8.0.46 |
+| PHP | 8.3.6 |
+| ionCube Loader | 15.5.0 |
+| Клиент MySQL | встроенный `mysql` |
+
+Другие версии EVE-NG не проверялись. Скрипт читает `/opt/unetlab/html/VERSION` и предупреждает, если версия отличается; перед использованием на другой версии проверьте её на тестовом стенде. Скрипт также проверяет наличие таблиц `users` и `users_session_mem` и колонок `users.role`, `users.session`.
+
+## Требования
+
+- Доступ к стенду по SSH с правами `root` (или другая учётная запись, которой доступен локальный MySQL и право создавать триггеры).
+- Запущенный MySQL с базой `eve_ng_db`.
+- EVE-NG 7.4.0-2-PRO (тестировалось на этой версии).
+- Сделайте резервную копию `eve_ng_db` перед первым применением. Скрипт резервные копии не делает.
+- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Для нестандартного подключения см. раздел [Диагностика](#диагностика).
+
+## Установка
+
+### Вариант 1: через архив (рекомендуется)
+
+Скачайте архив на стенд. Если стенд имеет доступ в интернет:
+
+```bash
+curl -fLO https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz
+```
+
+Если GitHub недоступен со стенда — скачайте архив на рабочую машину и скопируйте:
+
+```bash
+scp eve-ng-admin-session-unlock-v1.0.0.tar.gz root@IP_СТЕНДА:/root/
+ssh root@IP_СТЕНДА
+```
+
+На стенде:
+
+```bash
+cd /root
+tar -xzf eve-ng-admin-session-unlock-v1.0.0.tar.gz
+cd eve-ng-admin-session-unlock
+bash eve-ng-admin-session-unlock.sh --dry-run install
+bash eve-ng-admin-session-unlock.sh install
+bash eve-ng-admin-session-unlock.sh status
+```
+
+Ожидаемый результат успешной установки:
+
+```text
+[ OK ] The bypass trigger 'trg_eve_license_admin_session_mask' has been created and verified.
+[INFO] Next: check that three or more admin accounts can log in at the same time. See README.md for the full procedure.
+```
+
+### Вариант 2: только скрипт
+
+```bash
+curl -fLO https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh
+chmod +x eve-ng-admin-session-unlock.sh
+bash eve-ng-admin-session-unlock.sh --dry-run install
+bash eve-ng-admin-session-unlock.sh install
+bash eve-ng-admin-session-unlock.sh status
+```
+
+> [!TIP]
+> Не пропускайте `--dry-run`: он не меняет базу и показывает, будет ли создан триггер или уже используется существующий.
+
+`install` идемпотентен. Если триггер с именем `trg_eve_license_admin_session_mask` уже есть и его текст совпадает с ожидаемым, скрипт ничего не делает. Если текст отличается, скрипт остановится; просмотрите определение и при необходимости используйте `--force install`.
+
+## Проверка
+
+### 1. Статус скрипта
+
+```bash
+bash eve-ng-admin-session-unlock.sh status
+```
+
+При активном патче:
+
+```text
+[ OK ] The bypass trigger 'trg_eve_license_admin_session_mask' is installed and matches the expected definition.
+```
+
+`status`/`verify` возвращает `0`, если патч установлен и корректен, и `1` в противном случае.
+
+### 2. SQL
+
+```bash
+mysql -e "SHOW TRIGGERS LIKE 'trg_eve_license_admin_session_mask'\G"
+```
+
+Должен отображаться `BEFORE UPDATE`-триггер на таблице `users`.
+
+Проверка лицензионного счётчика:
+
+```bash
+mysql eve_ng_db -e "SELECT COUNT(*) FROM users WHERE role='admin' AND session > UNIX_TIMESTAMP()-60;"
+```
+
+При работающем патче команда возвращает `0`, даже когда администраторов онлайн много. Фактические сессии проверяйте здесь:
+
+```bash
+mysql eve_ng_db -e "SELECT username, session FROM users_session_mem;"
+```
+
+### 3. Вход в веб-интерфейс
+
+1. Создайте в веб-интерфейсе (или через API) **трёх и более** пользователей с ролью `admin`.
+2. Откройте три независимых сеанса браузера и войдите под тремя разными администраторами.
+3. Все три входа должны завершиться успешно. При старом поведении третий получал `402 Insufficient Licenses`.
+
+Если локальный пользователь создан через API и не может войти, проверьте `extauth`:
+
+```sql
+UPDATE users SET extauth='internal', html5=1 WHERE username IN ('admin1','admin2');
+```
+
+Веб-интерфейс обычно выставляет `extauth='internal'` автоматически; у пользователей, созданных через `/api/users`, поле может остаться пустым.
+
+### 4. Проверенный результат
+
+На эталонном стенде EVE-NG 7.4.0-2-PRO:
+
+- 30 учёток с ролью `admin`;
+- 30 × `POST /api/auth/login` → `200`;
+- 30 × `GET /api/auth` → `200`;
+- в `users_session_mem` одновременно 30 активных admin-сессий;
+- лицензионный запрос `SELECT COUNT(*) ... users.session` → `0`;
+- сессии оставались активны при периодических запросах `/api/auth` более 85 секунд.
+
+После проверки тестовые учётки были удалены. На момент публикации инструкции в репозитории нет создаваемых скриптом учётных записей.
+
+## Откат
+
+```bash
+cd /root/eve-ng-admin-session-unlock
+bash eve-ng-admin-session-unlock.sh rollback
+```
+
+Вручную:
+
+```sql
+DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
+```
+
+После отката штатная проверка снова видит `users.session` и новые входы сверх лимита freemium снова получают `402`. Уже открытые сессии не разрываются; если нужен полный сброс, пользователи должны выйти, а `session-sync` обновит `users.session` из `users_session_mem`.
+
+## Ограничения
+
+- **Это не полноценная лицензионная подмена.** `eve-ng.lic`, `.online_lic_state`, `.freemium_enforce.lock` и онлайн-проверка не изменяются. Экран лицензии и `/api/licrequest` могут по-прежнему показывать `unlicensed` и `admins: 2`.
+- **Роли `editor` и `user` по-прежнему запрещены freemium-режимом.** Их вход вернёт:
+  ```json
+  {"code":401,"status":"Unauthorized","message":"Freemium edition: only administrators may log in (31)."}
+  ```
+- **Лимит 7 одновременно запущенных нод не снимается.** Для 30 пользователей нужны учётки с ролью `admin`; лимит нод — отдельное ограничение.
+- **`users.session` у администраторов всегда 0.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности.
+- **Обновление/восстановление БД.** Триггер хранится в MySQL. Восстановление `eve_ng_db` из дампа без триггера или пересоздание базы потребуют повторного `install`.
+- **Другая версия EVE-NG.** Проверялась только 7.4.0-2-PRO. На другой версии проверьте механизм входа и схему БД на тестовом стенде; скрипт предупредит о версии.
+
+## Диагностика
+
+### Что может пойти не так
+
+| Симптом | Вероятная причина | Решение |
+|---|---|---|
+| `[FAIL] Could not connect to MySQL database 'eve_ng_db'` | Запуск не от `root`, MySQL не запущен или нужен другой доступ | Проверьте `systemctl status mysql`, запустите от `root`, при необходимости задайте `EVE_DB_*` (см. ниже) |
+| `[FAIL] Tables users/users_session_mem were not found` | Не та база или другая версия EVE-NG | Проверьте `SHOW DATABASES`, `SHOW TABLES FROM eve_ng_db`; не применяйте `--force` вслепую |
+| `[FAIL] Refusing to replace it` | Триггер с тем же именем уже есть, но его текст отличается | Посмотрите `SHOW TRIGGERS ...`, затем при необходимости `--force install` |
+| Вход всё ещё даёт `402 Insufficient Licenses` | Триггер не установлен или удалён | `status`, `SHOW TRIGGERS`; выполните `install` |
+| Вход даёт `401 Freemium edition: only administrators may log in (31)` | Учётка имеет роль `editor` или `user` | Создайте учётку с ролью `admin` |
+| Пользователь не входит, ошибка авторизации | У API-созданной локальной учётки пустой `extauth` | `UPDATE users SET extauth='internal', html5=1 WHERE username='...'` |
+| `status` показывает `users.session` > 0 | Триггер отсутствует или не сработал | Проверьте `SHOW TRIGGERS`; в 7.4.0-2-PRO вход обновляет `users.session` через `UPDATE` |
+| После обновления/восстановления БД лимит вернулся | Триггер пропал | Повторно выполните `install` |
+| Экран лицензии показывает 2 администратора | Это не ошибка патча | Лимит взят из лицензии; скрипт обходит счётчик сессий, а не меняет лицензию |
+| Не работают роли `editor`/`user` | Ограничение freemium | Так задумано; патч его не меняет |
+| Вход возвращает 500, в логе `stream_socket_client(): Unable to connect to tcp://127.0.0.1:444` | Не запущен `licserver` (не связано с патчем) | `systemctl status licserver eve-helper`; при необходимости перезапустите сервисы |
+| Ошибка `Decoding error - Unable to call protected function keygen` | Кто-то менял/подменял зашифрованные PHP-файлы EVE-NG | Верните оригинальные `functions.php`/`api_authentication.php`; helper проверяет целостность `functions.php` |
+
+### Диагностические команды
+
+```bash
+# Сервисы EVE-NG
+systemctl is-active apache2 eve-helper licserver session-sync mysql
+
+# Триггер
+mysql -e "SHOW TRIGGERS LIKE 'trg_eve_license_admin_session_mask'\G"
+
+# Лицензионный счётчик и реальные сессии
+mysql eve_ng_db -e "SELECT COUNT(*) AS license_count FROM users WHERE role='admin' AND session > UNIX_TIMESTAMP()-60;"
+mysql eve_ng_db -e "SELECT username, session FROM users_session_mem;"
+
+# Логи
+tail -n 100 /opt/unetlab/data/Logs/php_errors.txt
+tail -n 100 /opt/unetlab/data/Logs/session-sync.log
+journalctl -u licserver -n 100 --no-pager
+```
+
+### Нестандартный доступ к MySQL
+
+По умолчанию:
+
+```text
+mysql --protocol=socket --user=root eve_ng_db
+```
+
+Если нужен другой пользователь/хост/пароль:
+
+```bash
+EVE_DB_HOST=127.0.0.1 \
+EVE_DB_PORT=3306 \
+EVE_DB_USER=... \
+EVE_DB_PASSWORD='...' \
+EVE_DB_NAME=eve_ng_db \
+bash eve-ng-admin-session-unlock.sh status
+```
+
+Пароль не печатается и передаётся MySQL через `MYSQL_PWD`. Не храните пароль в истории команд и в файлах со слабыми правами.
+
+### Не трогайте зашифрованные PHP-файлы
+
+Патч не требует правки `/opt/unetlab/html/includes/*.php`. Helper EVE-NG проверяет целостность `functions.php`; подмена или обёртка этого файла может привести к ошибкам вида `Decoding error - Unable to call protected function keygen`. Если вы экспериментировали с PHP-файлами, верните оригиналы и перезапустите `eve-helper`.
+
+## Безопасность
+
+- Скрипт запускается с локальным доступом к MySQL и создаёт триггер; это привилегированная операция. Не давайте SSH/MySQL-доступ посторонним.
+- Скрипт не хранит пароль MySQL в исходниках. Для стандартного подключения используется root через Unix-socket; для нестандартного — переменные окружения.
+- Скрипт не меняет пароли и учётные записи EVE-NG.
+- Триггер может быть удалён или изменён любым пользователем MySQL с соответствующими правами. Это не средство защиты от администратора БД.
+- Перед применением сделайте резервную копию `eve_ng_db`.
+- Патч является обходом лицензионного ограничения. Применяйте его на стенде, где это разрешено, и учитывайте условия использования EVE-NG.
+- Не размещайте приватные ключи и пароли в репозитории.
+
+## Структура репозитория
+
+```text
+.
+├── .gitattributes
+├── CHANGELOG.md
+├── README.md
+├── SHA256SUMS
+├── eve-ng-admin-session-unlock.sh
+└── dist
+    └── eve-ng-admin-session-unlock-v1.0.0.tar.gz
+```
+
+- `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат.
+- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив для переноса на стенд; внутри скрипт, README и контрольные суммы.
+- `SHA256SUMS` — контрольные суммы файлов репозитория.
+- `CHANGELOG.md` — история версий.
+- `.gitattributes` — фиксация LF для shell-скриптов и Markdown.
+
+## Changelog
+
+См. [CHANGELOG.md](CHANGELOG.md).
+
+## Дисклеймер
+
+EVE-NG является товарным знаком EVE-NG Ltd. Этот проект не связан с EVE-NG Ltd. и не одобрен ею. Скрипт предоставляется «как есть», без гарантий. Перед применением на рабочем стенде проверьте его на тестовой копии и убедитесь, что у вас есть право изменять лицензионное поведение стенда.
