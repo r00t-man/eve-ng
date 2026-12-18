@@ -6,6 +6,7 @@
 ![Version](https://img.shields.io/badge/repo%20version-2.0.0-blue?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 ![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
+![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
 
 Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
 

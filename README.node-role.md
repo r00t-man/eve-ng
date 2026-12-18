@@ -6,6 +6,7 @@
 ![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 ![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
+![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
 
 Второй этап обхода лимитов **EVE-NG 7.4.0-2-PRO** в режиме `unlicensed/freemium`:
 
