@@ -33,6 +33,7 @@
 - [Проверка целостности](#проверка-целостности)
 - [Что это](#что-это)
 - [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
+- [Как добавить пользователя](#как-добавить-пользователя)
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
@@ -129,6 +130,19 @@ sha256sum -c SHA256SUMS
 3. Проверьте вход `editor`/`user`, сохранение их роли в `/api/auth` и запуск ноды.
 
 Подробности, механизм, откат, ограничения и результаты тестов — в [README.node-role.md](README.node-role.md). Второй этап не заменяет первый: триггер admin-сессий остаётся на месте.
+
+## Как добавить пользователя
+
+Подробная инструкция: [USER-MANAGEMENT.md](USER-MANAGEMENT.md).
+
+Быстро через веб-интерфейс:
+
+1. Войдите под учётной записью с ролью `admin`.
+2. Откройте **Management → User Management**.
+3. Нажмите **Add User** и заполните `User Name`, `Password`, `Confirm Password`, `Authentication = internal`, `Name`, `Email`, `Role` (`admin`/`editor`/`user`).
+4. Нажмите **Save** и проверьте вход под новой учётной записью.
+
+В [USER-MANAGEMENT.md](USER-MANAGEMENT.md) также описаны варианты через API и MySQL для локальных учётных записей (например, при массовом создании).
 
 ## Как это работает
 
@@ -447,6 +461,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── LICENSE
 ├── README.md
 ├── README.node-role.md
+├── USER-MANAGEMENT.md
 ├── THIRD-PARTY-NOTICES.md
 ├── SHA256SUMS
 ├── eve-ng-admin-session-unlock.sh
@@ -462,6 +477,7 @@ bash eve-ng-admin-session-unlock.sh status
 - `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат этапа 1.
 - `eve-ng-node-role-unlock.sh` — установщик/проверка/откат этапа 2; использует `payload/`.
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
+- `USER-MANAGEMENT.md` — как добавлять пользователей через веб-интерфейс, API и (как резервный вариант) MySQL.
 - `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
 - `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
 - `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив этапа 1.
