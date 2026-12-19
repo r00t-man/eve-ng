@@ -10,6 +10,8 @@
 
 Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
 
+Проверка 19.12.2026 проведена на чистой EVE-NG Pro **7.4.0-2-PRO**, установленной из **EVE-NG Pro Full ISO 7.4.0-2** (10 ГБ, with dockers). Ссылки на ISO и результаты — в разделе [Чистая установка EVE-NG](#чистая-установка-eve-ng).
+
 ## ⚠️ ДВА ЭТАПА — ВАЖНО
 
 | Шаг | Этап | Что делает | Пакет |
@@ -38,6 +40,7 @@
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
+- [Чистая установка EVE-NG](#чистая-установка-eve-ng)
 - [Требования](#требования)
 - [Установка](#установка)
 - [Проверка](#проверка)
@@ -55,7 +58,7 @@
 | Артефакт | Ссылка |
 |---|---|
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
-| **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
 | **Образы устройств, image pack v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
@@ -244,8 +247,26 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 
 Другие версии EVE-NG не проверялись. Скрипт читает `/opt/unetlab/html/VERSION` и предупреждает, если версия отличается; перед использованием на другой версии проверьте её на тестовом стенде. Скрипт также проверяет наличие таблиц `users` и `users_session_mem` и колонок `users.role`, `users.session`.
 
+## Чистая установка EVE-NG
+
+Проверка 19.12.2026 выполнена на чистой EVE-NG Pro **7.4.0-2-PRO**, установленной с нуля из **EVE-NG Pro Full ISO 7.4.0-2** (10 ГБ, with dockers), а не из обновления или готового образа:
+
+- [EVE-NG Downloads](https://www.eve-ng.net/index.php/download/)
+- [EVE-NG-PRO Full ISO 7.4.0-2 — MEGA Mirror](https://mega.nz/file/WlYB3RZR#ezOCEn5yo1YrYdaLAd3iyTW2QyEa2Ak6qQWxFZuXde4)
+- [EVE-NG-PRO Full ISO 7.4.0-2 — Direct](https://customers.eve-ng.net/eve-pro-prod-bm-7.4.0-2-full.iso) — `eve-pro-prod-bm-7.4.0-2-full.iso`, 10 549 059 584 байт.
+
+Результаты проверки на чистой установке:
+
+- до патча третий одновременный `admin` получал `402 Insufficient Licenses`, а `editor`/`user` — `401`;
+- после этапа 1: 31 admin-сессия одновременно, 31/31 `GET /api/auth` через 85 с с периодическими запросами, лицензионный счётчик `users.session` — `0`;
+- после этапа 2: установщик прошёл self-test; `editor`/`user` входят с `200`, их роли сохраняются; `editor` создал лабораторию и запустил 8 VPCS-нод (все `status=2`) — старый лимит 7 пройден; admin-сессия пережила перезапуск Apache;
+- `/dev/kvm` на проверочной VM отсутствовал, поэтому QEMU-образы и QEMU-ноды на ней не запускались. Проверка этапов 1/2 выполнена на VPCS. Для QEMU-образов нужен `/dev/kvm` и вложенная виртуализация на гипервизоре.
+
+`status` обоих этапов после установки возвращает `0`; `--dry-run` и повторная идемпотентная установка проверены.
+
 ## Требования
 
+- Для QEMU-нод и образов из [IMAGE-PACK.md](IMAGE-PACK.md) — доступный `/dev/kvm` (проверка: `ls -l /dev/kvm`) и вложенная виртуализация на гипервизоре. Без него скрипты этапов 1/2 работают, но QEMU-ноды не запустятся.
 - Доступ к стенду по SSH с правами `root` (или другая учётная запись, которой доступен локальный MySQL и право создавать триггеры).
 - Запущенный MySQL с базой `eve_ng_db`.
 - EVE-NG 7.4.0-2-PRO (тестировалось на этой версии).
@@ -259,7 +280,7 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 Скачайте архив на стенд. Если стенд имеет доступ в интернет:
 
 ```bash
-curl -fLO https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz
+curl -fLO https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz
 ```
 
 Если GitHub недоступен со стенда — скачайте архив на рабочую машину и скопируйте:
@@ -390,6 +411,8 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
   Ограничение снимает [второй этап](README.node-role.md).
 - **Если установлен только этап 1, лимит 7 одновременно запущенных нод не снимается.** Для 30 пользователей нужны учётки с ролью `admin`; лимит нод — отдельное ограничение. Второй этап поднимает его до 100.
 - **`users.session` у администраторов всегда 0.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности. После второго этапа то же относится к `editor`/`user`.
+- **Уже открытые сессии после установки этапа 1.** Их строки `users.session` могут оставаться ненулевыми до 60-секундного окна подсчёта; новые входы при этом уже проходят. Если `COUNT(session)` сразу после установки показывает 2, подождите до минуты или перезайдите.
+- **API-сессии и бездействие.** В проверке 31 admin-сессия удерживалась периодическими запросами `/api/auth` более 85 с; сессия без активности может быть завершена `session-sync`. Для длительных API-клиентов используйте периодический вызов `/api/auth`.
 - **Обновление/восстановление БД.** Триггер хранится в MySQL. Восстановление `eve_ng_db` из дампа без триггера или пересоздание базы потребуют повторного `install`.
 - **Другая версия EVE-NG.** Проверялась только 7.4.0-2-PRO. На другой версии проверьте механизм входа и схему БД на тестовом стенде; скрипт предупредит о версии.
 

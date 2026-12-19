@@ -4,6 +4,21 @@
 
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 
+## [Unreleased] - 2026-12-19
+
+### Проверено
+
+- Чистая установка EVE-NG Pro 7.4.0-2-PRO из [EVE-NG Pro Full ISO 7.4.0-2](https://www.eve-ng.net/index.php/download/) (10 ГБ, with dockers).
+- До патча: третий admin получает `402 Insufficient Licenses`, `editor`/`user` — `401`.
+- После этапа 1: 31 admin-сессия, 31/31 `GET /api/auth` более 85 с с периодическими запросами, лицензионный счётчик 0.
+- После этапа 2: `editor`/`user` входят с валидными ролями, `editor` запускает 8 VPCS-нод; self-test и status установщика проходят.
+- На проверочной VM отсутствовал `/dev/kvm`; для QEMU-образов нужна вложенная виртуализация.
+
+### Изменено
+
+- В README добавлены ссылки на EVE-NG Full ISO, результаты чистой проверки и предупреждение про `/dev/kvm`.
+- Архив этапа 1 в таблице загрузок теперь ведёт на release asset v1.0.0.
+
 ## [images-v1.0.0] - 2026-12-19
 
 ### Добавлено

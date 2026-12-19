@@ -166,7 +166,8 @@ SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 
 - Ubuntu 24.04;
 - PHP **8.3.6**, ionCube Loader **15.5.0**, Apache 2.4 + mod_php;
 - x86_64;
-- MySQL 8.0.
+- MySQL 8.0;
+- повторная проверка 19.12.2026 — чистая установка EVE-NG Pro 7.4.0-2-PRO из **EVE-NG Pro Full ISO 7.4.0-2** (10 ГБ, with dockers; ссылки и подробности — в [README.md](README.md#чистая-установка-eve-ng)).
 
 Ожидаются:
 
@@ -279,6 +280,8 @@ sudo bash eve-ng-node-role-unlock.sh rollback
 | `checkFreemiumCapacity()` при 8 строках qemu: +93 (итого 101) | `allowed=false, code=29` |
 | Старт реальной VPCS-ноды при 8 фиктивных строках qemu | успешно (API 200, wrapper start) |
 | Self-test установщика | пройден |
+
+Повторная проверка **19.12.2026** на чистой установке EVE-NG Pro 7.4.0-2-PRO из Full ISO подтвердила: этап 1 выдержал 31 admin-сессию (31/31 `GET /api/auth` через 85 с с периодическими запросами), `editor`/`user` входят после этапа 2 с сохранением ролей, а `editor` запустил 8 VPCS-нод подряд. На проверочной VM отсутствовал `/dev/kvm`, поэтому QEMU-образы в этой проверке не запускались; для них нужна вложенная виртуализация.
 
 ## Откат
 
