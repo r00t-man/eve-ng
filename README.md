@@ -34,6 +34,7 @@
 - [Что это](#что-это)
 - [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
 - [Как добавить пользователя](#как-добавить-пользователя)
+- [Образы устройств (image pack)](#образы-устройств-image-pack)
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
@@ -56,6 +57,7 @@
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
 | **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://raw.githubusercontent.com/r00t-man/eve-ng/main/dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
+| **Образы устройств, image pack v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
@@ -143,6 +145,18 @@ sha256sum -c SHA256SUMS
 4. Нажмите **Save** и проверьте вход под новой учётной записью.
 
 В [USER-MANAGEMENT.md](USER-MANAGEMENT.md) также описаны варианты через API и MySQL для локальных учётных записей (например, при массовом создании).
+
+## Образы устройств (image pack)
+
+Готовый базовый набор образов для макетирования — в [GitHub Release images-v1.0.0](https://github.com/r00t-man/eve-ng/releases/tag/images-v1.0.0):
+
+- Cisco vIOS Router (15.9) и vIOS Switch;
+- Cisco IOL L3 (15.7) и IOL L2 (две версии);
+- Cisco IOS 3725 и 7206VXR для Dynamips;
+- MikroTik RouterOS CHR 7.5;
+- опционально Catalyst 9000v 17.10.01prd7 (два part-файла; требует ~18 ГБ RAM).
+
+Базовый архив: [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz). Просто распакуйте и скопируйте `addons/.` в `/opt/unetlab/addons/`, затем выполните `unl_wrapper -a fixpermissions`. Подробный состав, SHA-256, установка Cat9k и лицензионные оговорки — в [IMAGE-PACK.md](IMAGE-PACK.md).
 
 ## Как это работает
 
@@ -461,6 +475,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── LICENSE
 ├── README.md
 ├── README.node-role.md
+├── IMAGE-PACK.md
 ├── USER-MANAGEMENT.md
 ├── THIRD-PARTY-NOTICES.md
 ├── SHA256SUMS
@@ -478,6 +493,7 @@ bash eve-ng-admin-session-unlock.sh status
 - `eve-ng-node-role-unlock.sh` — установщик/проверка/откат этапа 2; использует `payload/`.
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
 - `USER-MANAGEMENT.md` — как добавлять пользователей через веб-интерфейс, API и (как резервный вариант) MySQL.
+- `IMAGE-PACK.md` — состав и установка набора образов Cisco/MikroTik, ссылки на release-ассеты и лицензионные оговорки.
 - `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
 - `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
 - `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив этапа 1.

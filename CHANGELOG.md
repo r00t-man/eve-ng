@@ -4,6 +4,19 @@
 
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
 
+## [images-v1.0.0] - 2026-12-19
+
+### Добавлено
+
+- Базовый набор образов для EVE-NG 7.4.0-2-PRO: Cisco vIOS Router/Switch, IOL L2/L3, IOS 3725/7206VXR (Dynamips), MikroTik RouterOS CHR 7.5.
+- Опциональный Catalyst 9000v 17.10.01prd7 (два part-файла).
+- Документация [IMAGE-PACK.md](IMAGE-PACK.md) и ссылки на release-ассеты.
+
+### Проверено
+
+- 19.12.2026 на стенде EVE-NG 7.4.0-2-PRO с 8 ГБ RAM: 7 базовых нод одновременно запущены (vIOS, vIOSL2, два IOL, два Dynamips, MikroTik CHR).
+- Catalyst 9000v: шаблон EVE-NG распознан; загрузка не проверялась из-за требования ~18 ГБ RAM.
+
 ## [2.0.0] - 2026-12-18
 
 ### Добавлено
