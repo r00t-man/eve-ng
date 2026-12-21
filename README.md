@@ -262,7 +262,7 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 - после этапа 2: установщик прошёл self-test; `editor`/`user` входят с `200`, их роли сохраняются; `editor` создал лабораторию и запустил 8 VPCS-нод (все `status=2`) — старый лимит 7 пройден; admin-сессия пережила перезапуск Apache;
 - `/dev/kvm` на проверочной VM отсутствовал, поэтому QEMU-образы и QEMU-ноды на ней не запускались. Проверка этапов 1/2 выполнена на VPCS. Для QEMU-образов нужен `/dev/kvm` и вложенная виртуализация на гипервизоре.
 
-`status` обоих этапов после установки возвращает `0`; проверены `--dry-run`, повторная идемпотентная установка, а также `rollback` каждого этапа с последующей повторной установкой.
+`status` обоих этапов после установки возвращает `0`; проверены `--dry-run`, повторная идемпотентная установка, а также `rollback` каждого этапа с последующей повторной установкой. Полный журнал проверок — [VERIFICATION.md](VERIFICATION.md).
 
 ## Требования
 
@@ -535,6 +535,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── README.md
 ├── README.node-role.md
 ├── IMAGE-PACK.md
+├── VERIFICATION.md
 ├── USER-MANAGEMENT.md
 ├── THIRD-PARTY-NOTICES.md
 ├── SHA256SUMS
@@ -553,6 +554,7 @@ bash eve-ng-admin-session-unlock.sh status
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
 - `USER-MANAGEMENT.md` — как добавлять пользователей через веб-интерфейс, API и (как резервный вариант) MySQL.
 - `IMAGE-PACK.md` — состав и установка набора образов Cisco/MikroTik, ссылки на release-ассеты и лицензионные оговорки.
+- `VERIFICATION.md` — журнал проверок на чистой EVE-NG и изолированном стенде.
 - `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
 - `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
 - `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив этапа 1.
