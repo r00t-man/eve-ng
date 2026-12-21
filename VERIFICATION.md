@@ -49,3 +49,19 @@ mysql_config_editor set --login-path=client --host=localhost --user=root --passw
 ```
 
 После этого оба этапа проходят проверку: `status` этапов 1 и 2 возвращает `[ OK ]`. Порядок и альтернатива через `EVE_DB_PASSWORD` описаны в разделе [«Этап 0: проверка стенда»](README.md#этап-0-проверка-стенда) в README.
+
+## Eltex vESR 1.46.2 — 21.12.2026
+
+Проверено на EVE-NG Pro 7.4.0-2-PRO в виртуальной машине Proxmox с доступным `/dev/kvm` (вложенная виртуализация включена):
+
+- официальный `vesr-1.46.2-build17-serial.qcow2` из облачного комплекта загружен в `/opt/unetlab/addons/qemu/vesr-1.46.2/hda.qcow2`;
+- нода запущена с официальным шаблоном (4 CPU, 3072 МБ RAM, 4× e1000, QEMU 2.12.0, KVM, serial-консоль);
+- `config_script` не использовался — образ запускается без него;
+- консоль: `show console-type` → `serial`;
+- первый вход `admin`/`password`, принудительная смена пароля, `commit` и `confirm` прошли;
+- `show version` → `1.46.2 build 17`;
+- `show licence` → `System serial number: VESR0000000`, `System licence key: not configured`; активны только WIFI-DEMO, BRAS-DEMO и IPS-DEMO (режим vESR-Demo);
+- нода оставалась в состоянии `status=2` после запуска;
+- MD5 всех файлов комплекта сверены с `vesr-1.46.2-build17.md5`.
+
+На проверочной VM `.85` `/dev/kvm` отсутствует, поэтому там официальный vESR не запускался; проверка на физическом `eve-nur` выполняется отдельным тестировщиком. Инструкция для физического сервера и Proxmox — в [ELTEX-VESR.md](ELTEX-VESR.md).

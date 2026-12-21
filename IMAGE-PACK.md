@@ -63,6 +63,12 @@ gunzip -c cat9kv-17.10.01prd7.qcow2.gz > /opt/unetlab/addons/qemu/cat9kv-17.10.0
 
 В шаблоне `cat9kv` RAM по умолчанию — **18 432 МБ**, CPU — 4. На стенде с 8 ГБ RAM образ не проверялся в загрузке; используйте его на стенде с достаточным объёмом памяти или уменьшайте RAM с осторожностью.
 
+## Eltex vESR 1.46.2 (официальный комплект, демо)
+
+Отдельно от `images-v1.0.0` доступен официальный комплект **Eltex vESR 1.46.2 build17**, полученный от Eltex и размещённый в [облаке владельца](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4). В GitHub-релиз он не загружается из-за проприетарной лицензии Eltex.
+
+Для EVE-NG берите `vesr-1.46.2-build17-serial.qcow2`; шаблон — [templates/vesr.yml](templates/vesr.yml). Без ELM-лицензии vESR работает в демо-режиме (1 Мбит/с, 2 IPsec-туннеля, ограничения RIB, SLA отключена). Установка, проверка `show licence`, отличия Proxmox/физического сервера и лицензионные оговорки — в [ELTEX-VESR.md](ELTEX-VESR.md).
+
 ## Проверка
 
 - В API `/api/list/templates/` значения `vios`, `viosl2`, `iol`, `c3725`, `c7200`, `mikrotik` без `.missing`; для Cat9k — аналогично после установки.
