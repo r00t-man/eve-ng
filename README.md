@@ -79,7 +79,7 @@
 | **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
 | **Образы устройств, набор образов v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
-| **Eltex vESR 1.46.2** (официальный комплект, демо; образ в облаке) | [облако](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4) — [инструкция](ELTEX-VESR.md) |
+| **Eltex vESR 1.46.2** (официальный, демо; serial-образ) | [GitHub Release](https://github.com/r00t-man/eve-ng/releases/tag/eltex-v1.46.2) — [полный комплект](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4) — [инструкция](ELTEX-VESR.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
@@ -182,7 +182,7 @@ sha256sum -c SHA256SUMS
 
 ## Eltex vESR
 
-Официальный комплект **Eltex vESR 1.46.2 build17** получен от Eltex. Образы проприетарные, поэтому в GitHub не загружаются — скачивание по ссылке на облако владельца: [комплект vESR 1.46.2](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4).
+Официальный комплект **Eltex vESR 1.46.2 build17** получен от Eltex. Для EVE-NG нужен только serial-образ; он и `.md5` доступны в [GitHub Release eltex-v1.46.2](https://github.com/r00t-man/eve-ng/releases/tag/eltex-v1.46.2). Полный комплект (ISO, VGA, VDI, VMDK, firmware, PDF) — в [облаке владельца](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4).
 
 Это настоящая ОС ESR 1.46.2 (не заглушка), но без ELM-лицензии работает в демо-режиме: 1 Мбит/с, 2 IPsec-туннеля, ограничения RIB BGP/OSPF/RIP/ISIS, SLA отключена. Для EVE-NG использовать `vesr-1.46.2-build17-serial.qcow2`; готовый шаблон — [templates/vesr.yml](templates/vesr.yml). Подробная инструкция, проверка версии/лицензии, Proxmox и физический `eve-nur` — в [ELTEX-VESR.md](ELTEX-VESR.md).
 

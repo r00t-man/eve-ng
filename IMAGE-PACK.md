@@ -65,7 +65,7 @@ gunzip -c cat9kv-17.10.01prd7.qcow2.gz > /opt/unetlab/addons/qemu/cat9kv-17.10.0
 
 ## Eltex vESR 1.46.2 (официальный комплект, демо)
 
-Отдельно от `images-v1.0.0` доступен официальный комплект **Eltex vESR 1.46.2 build17**, полученный от Eltex и размещённый в [облаке владельца](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4). В GitHub-релиз он не загружается из-за проприетарной лицензии Eltex.
+Отдельно от `images-v1.0.0` доступен официальный комплект **Eltex vESR 1.46.2 build17**, полученный от Eltex. Для EVE-NG нужен только serial-образ: он и `.md5` лежат в [GitHub Release eltex-v1.46.2](https://github.com/r00t-man/eve-ng/releases/tag/eltex-v1.46.2). Полный комплект (ISO, VGA, VDI, VMDK, firmware, PDF) — в [облаке владельца](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4).
 
 Для EVE-NG берите `vesr-1.46.2-build17-serial.qcow2`; шаблон — [templates/vesr.yml](templates/vesr.yml). Без ELM-лицензии vESR работает в демо-режиме (1 Мбит/с, 2 IPsec-туннеля, ограничения RIB, SLA отключена). Установка, проверка `show licence`, отличия Proxmox/физического сервера и лицензионные оговорки — в [ELTEX-VESR.md](ELTEX-VESR.md).
 
