@@ -30,7 +30,9 @@ case "${1:-}" in
   - состояние установленных триггеров этапов 1 и 2;
   - MySQL и Apache;
   - наличие www-data, unl_wrapper и правила sudo для www-data;
-  - наличие /dev/kvm (для QEMU-образов; предупреждение, если нет).
+  - тип стенда (физический сервер или виртуальная машина) и наличие /dev/kvm;
+    для виртуальной машины подсказка про вложенную виртуализацию (Proxmox),
+    для физического сервера — про VT-x/AMD-V и модули KVM.
 
 Подключение к MySQL:
   по умолчанию — локальный Unix-socket как root.
@@ -114,6 +116,26 @@ if [[ "$(id -u)" -ne 0 ]]; then
     exit 1
 fi
 print_ok "Скрипт запущен от root."
+
+VIRT_TYPE="$(systemd-detect-virt 2>/dev/null || true)"
+if [[ -z "${VIRT_TYPE}" ]]; then
+    HOST_KIND="unknown"
+elif [[ "${VIRT_TYPE}" == "none" ]]; then
+    HOST_KIND="physical"
+else
+    HOST_KIND="virtual"
+fi
+if [[ "${HOST_KIND}" == "virtual" ]]; then
+    if [[ "${VIRT_TYPE}" == "kvm" || "${VIRT_TYPE}" == "qemu" ]]; then
+        print_info "Тип стенда: виртуальная машина (${VIRT_TYPE}; в Proxmox это обычно kvm)."
+    else
+        print_info "Тип стенда: виртуальная машина (${VIRT_TYPE})."
+    fi
+elif [[ "${HOST_KIND}" == "physical" ]]; then
+    print_info "Тип стенда: физический сервер."
+else
+    print_info "Тип стенда: не удалось определить (systemd-detect-virt недоступен)."
+fi
 
 print_section "EVE-NG"
 
@@ -238,8 +260,17 @@ fi
 if [[ -e /dev/kvm ]]; then
     print_ok "Устройство /dev/kvm доступно (QEMU-ноды смогут использовать KVM)."
 else
-    print_warn "/dev/kvm отсутствует: QEMU-ноды и образы не запустятся, но патчи этапов 1/2 работать будут."
-    print_info "Для QEMU-образов включите вложенную виртуализацию на гипервизоре."
+    if [[ "${HOST_KIND}" == "virtual" ]]; then
+        print_warn "/dev/kvm отсутствует: стенд виртуальный (${VIRT_TYPE}). Вложенная виртуализация не включена."
+        print_info "QEMU-ноды и образы (Cisco, MikroTik, Eltex vESR) не запустятся, но патчи этапов 1/2 работают."
+        print_info "Proxmox/VM: включите вложенную виртуализацию (nested) для VM с EVE-NG и используйте CPU type host; затем проверьте /dev/kvm внутри EVE-NG."
+    elif [[ "${HOST_KIND}" == "physical" ]]; then
+        print_warn "/dev/kvm отсутствует на физическом сервере: QEMU-ноды и образы (Cisco, MikroTik, Eltex vESR) не запустятся."
+        print_info "Проверьте VT-x/AMD-V в BIOS/UEFI и загрузку модулей kvm_intel/kvm_amd; для физического eve-nur вложенная виртуализация не нужна."
+    else
+        print_warn "/dev/kvm отсутствует: QEMU-ноды и образы не запустятся, но патчи этапов 1/2 работать будут."
+        print_info "Проверьте KVM: на виртуальной машине — вложенная виртуализация, на физическом сервере — VT-x/AMD-V и модули KVM."
+    fi
 fi
 
 print_section "Итог"
