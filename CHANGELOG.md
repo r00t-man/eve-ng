@@ -11,10 +11,12 @@
 - Скрипт `eve-ng-preflight-check.sh` для этапа 0: проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД, службы, sudo-правило и `/dev/kvm`; выводит результат по-русски зелёным/жёлтым/красным.
 - Блок «С чего начать» с кнопками-переходами и свёрнутое содержание README.
 - Этап 0 различает виртуальную машину (Proxmox) и физический сервер и даёт разные подсказки по KVM: nested virtualization против VT-x/AMD-V и модулей `kvm_intel`/`kvm_amd`.
+- Официальный Eltex vESR 1.46.2: документация [ELTEX-VESR.md](ELTEX-VESR.md), шаблон [templates/vesr.yml](templates/vesr.yml), ссылка на облачный комплект; образ в GitHub не загружается.
 
 ### Проверено
 
 - 21.12.2026: `eve-ng-preflight-check.sh` проверен на `.85` — успешный сценарий, ошибка `1045` и недоступная БД дают ожидаемый цвет и код возврата; `/dev/kvm` отсутствует и показан жёлтым предупреждением.
+- 21.12.2026: официальный Eltex vESR 1.46.2 build17 запущен на `.54` (EVE-NG Pro в Proxmox VM с KVM): serial-консоль, вход, смена пароля; `show version` = 1.46.2 build17; `show licence` = demo (VESR0000000, ключ не задан); образ работает без `config_script`.
 - Чистая установка EVE-NG Pro 7.4.0-2-PRO из [EVE-NG Pro Full ISO 7.4.0-2](https://www.eve-ng.net/index.php/download/) (10 ГБ, with dockers).
 - До патча: третий admin получает `402 Insufficient Licenses`, `editor`/`user` — `401`.
 - После этапа 1: 31 admin-сессия, 31/31 `GET /api/auth` более 85 с с периодическими запросами, лицензионный счётчик 0.

@@ -51,6 +51,7 @@
 - [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
 - [Как добавить пользователя](#как-добавить-пользователя)
 - [Образы устройств (набор образов)](#образы-устройств-набор-образов)
+- [Eltex vESR](#eltex-vesr)
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
@@ -78,6 +79,7 @@
 | **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
 | **Образы устройств, набор образов v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
+| **Eltex vESR 1.46.2** (официальный комплект, демо; образ в облаке) | [облако](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4) — [инструкция](ELTEX-VESR.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
@@ -177,6 +179,14 @@ sha256sum -c SHA256SUMS
 - опционально Catalyst 9000v 17.10.01prd7 (два part-файла; требует ~18 ГБ RAM).
 
 Базовый архив: [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz). Просто распакуйте и скопируйте `addons/.` в `/opt/unetlab/addons/`, затем выполните `unl_wrapper -a fixpermissions`. Подробный состав, SHA-256, установка Cat9k и лицензионные оговорки — в [IMAGE-PACK.md](IMAGE-PACK.md).
+
+## Eltex vESR
+
+Официальный комплект **Eltex vESR 1.46.2 build17** получен от Eltex. Образы проприетарные, поэтому в GitHub не загружаются — скачивание по ссылке на облако владельца: [комплект vESR 1.46.2](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4).
+
+Это настоящая ОС ESR 1.46.2 (не заглушка), но без ELM-лицензии работает в демо-режиме: 1 Мбит/с, 2 IPsec-туннеля, ограничения RIB BGP/OSPF/RIP/ISIS, SLA отключена. Для EVE-NG использовать `vesr-1.46.2-build17-serial.qcow2`; готовый шаблон — [templates/vesr.yml](templates/vesr.yml). Подробная инструкция, проверка версии/лицензии, Proxmox и физический `eve-nur` — в [ELTEX-VESR.md](ELTEX-VESR.md).
+
+## Как это работает
 
 ## Как это работает
 
@@ -590,6 +600,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── LICENSE
 ├── README.md
 ├── README.node-role.md
+├── ELTEX-VESR.md
 ├── IMAGE-PACK.md
 ├── VERIFICATION.md
 ├── USER-MANAGEMENT.md
@@ -601,6 +612,8 @@ bash eve-ng-admin-session-unlock.sh status
 ├── payload
 │   ├── ic_patch.c
 │   └── ic_patch.so
+├── templates
+│   └── vesr.yml
 └── dist
     ├── eve-ng-admin-session-unlock-v1.0.0.tar.gz
     └── eve-ng-node-role-unlock-v2.0.0.tar.gz
@@ -612,6 +625,8 @@ bash eve-ng-admin-session-unlock.sh status
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
 - `USER-MANAGEMENT.md` — как добавлять пользователей через веб-интерфейс, API и (как резервный вариант) MySQL.
 - `IMAGE-PACK.md` — состав и установка набора образов Cisco/MikroTik, ссылки на release-ассеты и лицензионные оговорки.
+- `ELTEX-VESR.md` — официальный Eltex vESR 1.46.2: файлы, установка, демо-лицензия, Proxmox и физический сервер.
+- `templates/vesr.yml` — шаблон vESR для EVE-NG.
 - `VERIFICATION.md` — журнал проверок на чистой EVE-NG и изолированном стенде.
 - `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
 - `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
