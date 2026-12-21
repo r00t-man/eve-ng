@@ -1,11 +1,11 @@
-# EVE-NG Admin Session Unlock
+# EVE-NG Pro 7.4.0-2-PRO — снятие freemium-ограничений
 
 ![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Ubuntu%2024.04-E95420?style=flat-square)
-![Shell](https://img.shields.io/badge/shell-Bash-4EAA25?style=flat-square)
-![Version](https://img.shields.io/badge/repo%20version-2.0.0-blue?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
+![Платформа](https://img.shields.io/badge/%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0-Ubuntu%2024.04-E95420?style=flat-square)
+![Оболочка](https://img.shields.io/badge/%D0%BE%D0%B1%D0%BE%D0%BB%D0%BE%D1%87%D0%BA%D0%B0-Bash-4EAA25?style=flat-square)
+![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F%20%D1%80%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F-2.0.0-blue?style=flat-square)
+[![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-green?style=flat-square)](LICENSE)
+![Статус](https://img.shields.io/badge/%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE-2ea44f?style=flat-square)
 ![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
 
 Скрипт снимает ограничение EVE-NG Pro в режиме `unlicensed/freemium` на **две одновременные admin-сессии**. Проверено на **30 одновременно вошедших администраторах**. Файлы лицензии, ionCube-код и PHP-файлы EVE-NG не изменяются.
@@ -37,7 +37,7 @@
 - [Что это](#что-это)
 - [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
 - [Как добавить пользователя](#как-добавить-пользователя)
-- [Образы устройств (image pack)](#образы-устройств-image-pack)
+- [Образы устройств (набор образов)](#образы-устройств-набор-образов)
 - [Как это работает](#как-это-работает)
 - [Возможности](#возможности)
 - [Совместимость](#совместимость)
@@ -51,7 +51,7 @@
 - [Диагностика](#диагностика)
 - [Безопасность](#безопасность)
 - [Структура репозитория](#структура-репозитория)
-- [Changelog](#changelog)
+- [История изменений](#история-изменений)
 - [Лицензия](#лицензия)
 - [Дисклеймер](#дисклеймер)
 
@@ -62,7 +62,7 @@
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
 | **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
-| **Образы устройств, image pack v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
+| **Образы устройств, набор образов v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
@@ -151,7 +151,7 @@ sha256sum -c SHA256SUMS
 
 В [USER-MANAGEMENT.md](USER-MANAGEMENT.md) также описаны варианты через API и MySQL для локальных учётных записей (например, при массовом создании).
 
-## Образы устройств (image pack)
+## Образы устройств (набор образов)
 
 Готовый базовый набор образов для макетирования — в [GitHub Release images-v1.0.0](https://github.com/r00t-man/eve-ng/releases/tag/images-v1.0.0):
 
@@ -594,7 +594,7 @@ bash eve-ng-admin-session-unlock.sh status
 - `LICENSE` — текст лицензии MIT.
 - `.gitattributes` — фиксация LF для shell-скриптов и Markdown.
 
-## Changelog
+## История изменений
 
 См. [CHANGELOG.md](CHANGELOG.md).
 

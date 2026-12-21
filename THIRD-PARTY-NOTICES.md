@@ -1,16 +1,17 @@
-# Third-party notices
+# Сторонние компоненты
 
-## ionCube unpacker
+## Распаковщик ionCube
 
-`payload/ic_patch.c` and the compiled `payload/ic_patch.so` are derived from
+Файлы `payload/ic_patch.c` и скомпилированный `payload/ic_patch.so` созданы на основе
 [portbuster/ioncube-unpacker](https://codeberg.org/portbuster/ioncube-unpacker).
-The original project recovers PHP source from ionCube-encoded files by letting
-the ionCube Loader decrypt bytecode and snapshotting the decoded op_arrays.
-This package reuses its `LD_PRELOAD`/inline-hook and op_array-inspection
-mechanisms, and adds a patch mode used to alter three EVE-NG functions in
-memory.
+Исходный проект восстанавливает исходный код PHP из файлов, закодированных ionCube:
+загрузчик ionCube расшифровывает байт-код, а распаковщик снимает состояние массива
+`op_array`. В этом пакете используются механизмы `LD_PRELOAD`, встроенных хуков и
+инспекции `op_array`, а также добавлен режим патча для изменения трёх функций EVE-NG
+в памяти.
 
-The original project is distributed under the MIT License:
+Исходный проект распространяется по лицензии MIT. Ниже приведён оригинальный текст
+лицензии на английском:
 
 ```text
 MIT License
@@ -36,21 +37,21 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-The hook is also based on the technique described by Julien Voisin in
+Хук также основан на методике, описанной Julien Voisin в статье
 [Unpacking ionCube](https://dustri.org/b/unpacking-ioncube.html)
-("Layer 2: the easiest disassembler is the loader itself").
+(«Layer 2: the easiest disassembler is the loader itself»).
 
-## EVE-NG and ionCube
+## EVE-NG и ionCube
 
-EVE-NG is a product of EVE-NG Ltd. The ionCube Loader and ionCube Encoder are
-products of ionCube Ltd. This repository is unofficial and does not redistribute
-EVE-NG, the ionCube Loader, or any EVE-NG license file. It installs a small
-runtime hook compiled for the PHP/Zend and ionCube ABI of the tested EVE-NG
-release.
+EVE-NG является продуктом EVE-NG Ltd. IonCube Loader и ionCube Encoder являются
+продуктами ionCube Ltd. Этот репозиторий неофициальный и не распространяет EVE-NG,
+ionCube Loader или какой-либо лицензионный файл EVE-NG. Он устанавливает небольшой
+runtime-хук, собранный под ABI PHP/Zend и ionCube протестированного выпуска EVE-NG.
 
-## PHP headers
+## Заголовки PHP
 
-The hook is compiled against the installed PHP 8.3 development headers. No PHP
-source or headers are redistributed in this package; only the compiled hook and
-its source are provided. PHP is distributed under the PHP License. Review the
-relevant licenses before redistributing the compiled binary.
+Хук собирается с использованием установленных заголовков разработки PHP 8.3.
+Исходные коды и заголовки PHP в этот пакет не входят: предоставляются только
+скомпилированный хук и его исходный код. PHP распространяется по лицензии PHP.
+Перед распространением скомпилированного бинарного файла ознакомьтесь с
+соответствующими лицензиями.

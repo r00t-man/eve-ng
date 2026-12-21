@@ -1,11 +1,11 @@
-# EVE-NG Node/Role Unlock — stage 2
+# EVE-NG Pro: этап 2 — лимит нод и роли editor/user
 
 ![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Ubuntu%2024.04-E95420?style=flat-square)
+![Платформа](https://img.shields.io/badge/%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0-Ubuntu%2024.04-E95420?style=flat-square)
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square)
-![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-![Status](https://img.shields.io/badge/status-tested-2ea44f?style=flat-square)
+![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-2.0.0-blue?style=flat-square)
+[![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-green?style=flat-square)](LICENSE)
+![Статус](https://img.shields.io/badge/%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE-2ea44f?style=flat-square)
 ![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
 
 Второй этап обхода лимитов **EVE-NG 7.4.0-2-PRO** в режиме `unlicensed/freemium`:
@@ -40,7 +40,7 @@
 - [Безопасность](#безопасность)
 - [Структура пакета](#структура-пакета)
 - [Сторонний код и лицензии](#сторонний-код-и-лицензии)
-- [Changelog](#changelog)
+- [История изменений](#история-изменений)
 - [Лицензия](#лицензия)
 - [Дисклеймер](#дисклеймер)
 
@@ -394,7 +394,7 @@ eve-ng-node-role-unlock/
 
 `payload/ic_patch.c` основан на проекте [portbuster/ioncube-unpacker](https://codeberg.org/portbuster/ioncube-unpacker) (MIT, Copyright (c) 2026 ionCube unpacker contributors). Исходный проект, в свою очередь, следует технике из статьи Julien Voisin «Unpacking ionCube». Полный текст MIT-лицензии и атрибуция находятся в `THIRD-PARTY-NOTICES.md`.
 
-## Changelog
+## История изменений
 
 ### v2.0.0 — 2026-12-18
 
