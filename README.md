@@ -271,7 +271,7 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 - Запущенный MySQL с базой `eve_ng_db`.
 - EVE-NG 7.4.0-2-PRO (тестировалось на этой версии).
 - Сделайте резервную копию `eve_ng_db` перед первым применением. Скрипт резервные копии не делает.
-- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Для нестандартного подключения см. раздел [Диагностика](#диагностика).
+- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Если у `root@localhost` парольная аутентификация и `mysql --user=root` не проходит, настройте `.mylogin.cnf` или `EVE_DB_PASSWORD` — см. разделы [Диагностика](#диагностика) и [Если MySQL root с паролем](#если-mysql-root-с-паролем).
 
 ## Установка
 
@@ -423,6 +423,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Симптом | Вероятная причина | Решение |
 |---|---|---|
 | `[FAIL] Could not connect to MySQL database 'eve_ng_db'` | Запуск не от `root`, MySQL не запущен или нужен другой доступ | Проверьте `systemctl status mysql`, запустите от `root`, при необходимости задайте `EVE_DB_*` (см. ниже) |
+| `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | У `root@localhost` парольная аутентификация вместо `auth_socket`; скрипт подключается без пароля | См. [Если MySQL root с паролем](#если-mysql-root-с-паролем): `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` |
 | `[FAIL] Tables users/users_session_mem were not found` | Не та база или другая версия EVE-NG | Проверьте `SHOW DATABASES`, `SHOW TABLES FROM eve_ng_db`; не применяйте `--force` вслепую |
 | `[FAIL] Refusing to replace it` | Триггер с тем же именем уже есть, но его текст отличается | Посмотрите `SHOW TRIGGERS ...`, затем при необходимости `--force install` |
 | Вход всё ещё даёт `402 Insufficient Licenses` | Триггер не установлен или удалён | `status`, `SHOW TRIGGERS`; выполните `install` |
@@ -434,6 +435,41 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Не работают роли `editor`/`user` | Ограничение freemium | Так задумано; патч его не меняет |
 | Вход возвращает 500, в логе `stream_socket_client(): Unable to connect to tcp://127.0.0.1:444` | Не запущен `licserver` (не связано с патчем) | `systemctl status licserver eve-helper`; при необходимости перезапустите сервисы |
 | Ошибка `Decoding error - Unable to call protected function keygen` | Кто-то менял/подменял зашифрованные PHP-файлы EVE-NG | Верните оригинальные `functions.php`/`api_authentication.php`; helper проверяет целостность `functions.php` |
+
+### Если MySQL root с паролем
+
+Если скрипт падает с таким сообщением:
+
+```text
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+[FAIL] Could not connect to MySQL database 'eve_ng_db'. Run as root, or set EVE_DB_* variables. See --help.
+```
+
+это не ошибка патча. На этом хосте `root@localhost` настроен на парольную аутентификацию (например, `caching_sha2_password`), а скрипт Stage 1/Stage 2 по умолчанию подключается через Unix-socket как `root` без пароля. На чистом проверочном стенде у `root` был `auth_socket`, поэтому пароль не требовался. На изолированном `eve-nur` конфигурация MySQL отличалась — вероятно, из-за локального hardening или ранее заданного пароля root.
+
+Быстрое решение, которое использовалось на `eve-nur` (файл должен быть доступен только root):
+
+```bash
+set -e
+test ! -e /root/.mylogin.cnf
+umask 077
+mysql_config_editor set --login-path=client --host=localhost --user=root --password
+```
+
+После этого `mysql`-клиент использует сохранённые root-учётные данные, и скрипты Stage 1/Stage 2 работают без изменений. Повторный `status` должен показать `[ OK ]`.
+
+Альтернатива без `.mylogin.cnf` — передать пароль через переменную окружения:
+
+```bash
+EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-admin-session-unlock.sh install
+EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-node-role-unlock.sh install
+```
+
+`.mylogin.cnf` хранит пароль в обфусцированном, но **не зашифрованном** виде; держите файл с правами `600` и не копируйте на другие машины. Не меняйте аутентификацию `root` в MySQL на `auth_socket` вслепую: это может повлиять на другие инструменты. Проверить текущий плагин можно так:
+
+```bash
+mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
+```
 
 ### Диагностические команды
 

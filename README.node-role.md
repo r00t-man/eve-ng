@@ -172,6 +172,7 @@ SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 
 Ожидаются:
 
 - root-доступ к стенду;
+- если MySQL `root@localhost` требует пароль (ошибка `1045 ... using password: NO`), настройте `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` — см. [Если MySQL root с паролем](README.md#если-mysql-root-с-паролем);
 - установленный этап 1 (проверка предупреждает, если триггер этапа 1 не найден);
 - стандартный пользователь Apache `www-data`;
 - стандартное правило EVE-NG, разрешающее `www-data` запускать `sudo /opt/unetlab/wrappers/unl_wrapper`;
