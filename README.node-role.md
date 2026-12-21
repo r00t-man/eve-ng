@@ -51,7 +51,7 @@
 | 1 | Лимит 2 одновременных `admin`-сессий (проверено на 30) | `eve-ng-admin-session-unlock` v1.0.0 |
 | 2 | Лимит 7 нод → 100; доступ и сессии `editor`/`user`; сохранение ролей `editor`/`user` в API | **этот пакет**, v2.0.0 |
 
-Оба этапа рассчитаны на **EVE-NG 7.4.0-2-PRO**. Ставьте сначала этап 1, затем этап 2. Если MySQL `root@localhost` требует пароль, перед ними выполните подготовительный [Этап 0](README.md#этап-0-mysql-root-с-паролем).
+Оба этапа рассчитаны на **EVE-NG 7.4.0-2-PRO**. Ставьте сначала этап 1, затем этап 2. Если MySQL `root@localhost` требует пароль, перед ними выполните подготовительный [Этап 0](README.md#этап-0-проверка-стенда).
 
 ## Скачать
 
@@ -172,7 +172,7 @@ SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 
 Ожидаются:
 
 - root-доступ к стенду;
-- если MySQL `root@localhost` требует пароль (ошибка `1045 ... using password: NO`), выполните [Этап 0](README.md#этап-0-mysql-root-с-паролем) — `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD`;
+- если MySQL `root@localhost` требует пароль (ошибка `1045 ... using password: NO`), выполните [Этап 0](README.md#этап-0-проверка-стенда) — `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD`;
 - установленный этап 1 (проверка предупреждает, если триггер этапа 1 не найден);
 - стандартный пользователь Apache `www-data`;
 - стандартное правило EVE-NG, разрешающее `www-data` запускать `sudo /opt/unetlab/wrappers/unl_wrapper`;
@@ -186,7 +186,7 @@ SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 
 > Сначала установите этап 1. Он снимает лимит 2 admin-сессии. Этап 2 рассчитан на работу **совместно** с ним. Если установить только этап 2, лимит 7 нод и роли editor/user снимутся, но лимит 2 admin-сессий останется.
 
 > [!NOTE]
-> Если MySQL root требует пароль и подключение даёт `ERROR 1045`, сначала выполните [Этап 0](README.md#этап-0-mysql-root-с-паролем).
+> Если MySQL root требует пароль и подключение даёт `ERROR 1045`, сначала выполните [Этап 0](README.md#этап-0-проверка-стенда).
 
 ### 1. Этап 1 — admin-сессии
 

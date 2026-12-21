@@ -16,12 +16,12 @@
 
 | Шаг | Этап | Что делает | Пакет |
 |---|---|---|---|
-| **0** | **MySQL root с паролем** | Проверка доступа к базе; при ошибке `1045` — настройка `.mylogin.cnf` или `EVE_DB_PASSWORD` | — |
+| **0** | **Проверка стенда** | Проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД и окружение; при ошибке `1045` подсказывает настройку доступа | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
 | **1** | **Admin-сессии** | Снимает лимит **2 одновременных admin-сессий** | [eve-ng-admin-session-unlock v1.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v1.0.0) |
 | **2** | **Ноды и роли** | Поднимает лимит **7 → 100**; разрешает `editor`/`user`; сохраняет их роли в API | [eve-ng-node-role-unlock v2.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v2.0.0) |
 
 > [!IMPORTANT]
-> **Порядок:** [этап 0](#этап-0-mysql-root-с-паролем) — только если MySQL root с паролем; затем **этап 1**, затем **этап 2**. Этот README описывает **этап 1**. <br>
+> **Порядок:** сначала [этап 0 — проверка стенда](#этап-0-проверка-стенда), затем **этап 1**, затем **этап 2**. Этот README описывает **этап 1**. <br>
 > Документация этапа 2: [README.node-role.md](README.node-role.md). Если установить только этап 2, лимит 2 admin-сессий останется.
 
 > [!WARNING]
@@ -30,7 +30,20 @@
 > [!NOTE]
 > **Root и sudo.** В примерах ниже команды показаны с `sudo`. Если вы уже вошли на сервер как `root` (`id -u` → `0`), `sudo` можно не писать: например, `bash eve-ng-admin-session-unlock.sh install`. Установщик всё равно проверяет, что запущен от root.
 
+## С чего начать
+
+**Начните с [этапа 0](#этап-0-проверка-стенда).** Он проверит MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему базы и окружение, чтобы этапы 1 и 2 прошли без ошибок. Только после зелёной проверки переходите к установке.
+
+[![Этап 0 — проверить стенд](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%200-%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C%20%D1%81%D1%82%D0%B5%D0%BD%D0%B4-2ea44f?style=for-the-badge)](#этап-0-проверка-стенда)
+[![Этап 1 — admin сессии](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%201-admin%20%D1%81%D0%B5%D1%81%D1%81%D0%B8%D0%B8-1f6feb?style=for-the-badge)](#установка)
+[![Этап 2 — ноды и роли](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%202-%D0%BD%D0%BE%D0%B4%D1%8B%20%D0%B8%20%D1%80%D0%BE%D0%BB%D0%B8-8957e5?style=for-the-badge)](README.node-role.md)
+[![Образы — набор образов](https://img.shields.io/badge/%D0%9E%D0%B1%D1%80%D0%B0%D0%B7%D1%8B-%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2-6e7781?style=for-the-badge)](IMAGE-PACK.md)
+[![Проверка — журнал проверок](https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0-%D0%B6%D1%83%D1%80%D0%BD%D0%B0%D0%BB%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BE%D0%BA-bf8700?style=for-the-badge)](VERIFICATION.md)
+
 ## Содержание
+
+<details>
+<summary>Полное содержание</summary>
 
 - [Скачать](#скачать)
 - [Проверка целостности](#проверка-целостности)
@@ -43,7 +56,7 @@
 - [Совместимость](#совместимость)
 - [Чистая установка EVE-NG](#чистая-установка-eve-ng)
 - [Требования](#требования)
-- [Этап 0: MySQL root с паролем](#этап-0-mysql-root-с-паролем)
+- [Этап 0: проверка стенда](#этап-0-проверка-стенда)
 - [Установка](#установка)
 - [Проверка](#проверка)
 - [Откат](#откат)
@@ -54,11 +67,13 @@
 - [История изменений](#история-изменений)
 - [Лицензия](#лицензия)
 - [Дисклеймер](#дисклеймер)
+</details>
 
 ## Скачать
 
 | Артефакт | Ссылка |
 |---|---|
+| **Скрипт этапа 0 — проверка стенда** | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
 | **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
 | **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
@@ -273,37 +288,48 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 - Запущенный MySQL с базой `eve_ng_db`.
 - EVE-NG 7.4.0-2-PRO (тестировалось на этой версии).
 - Сделайте резервную копию `eve_ng_db` перед первым применением. Скрипт резервные копии не делает.
-- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Если у `root@localhost` парольная аутентификация и `mysql --user=root` не проходит, выполните [Этап 0](#этап-0-mysql-root-с-паролем): `.mylogin.cnf` или `EVE_DB_PASSWORD`.
+- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Если у `root@localhost` парольная аутентификация и `mysql --user=root` не проходит, выполните [Этап 0](#этап-0-проверка-стенда): `.mylogin.cnf` или `EVE_DB_PASSWORD`.
 
-## Этап 0: MySQL root с паролем
+## Этап 0: проверка стенда
 
-Это **не патч** и не часть этапов 1–2 — только подготовка доступа к MySQL. Пропустите его, если на стенде `mysql` под root работает без пароля.
-
-Проверьте подключение:
+Это **не патч**, а обязательная предварительная проверка. Начните с неё, чтобы этапы 1 и 2 прошли без ошибок по MySQL, версии и окружению. Скрипт ничего не меняет: только читает БД, файлы и состояние служб.
 
 ```bash
-mysql --protocol=socket --user=root -N -e "SELECT 1;"
+curl -fLO https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh
+chmod +x eve-ng-preflight-check.sh
+bash eve-ng-preflight-check.sh
 ```
 
-Если вернулось `1` — переходите сразу к [установке](#установка).
+Если репозиторий уже склонирован, достаточно:
 
-Если появилась ошибка:
-
-```text
-ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+```bash
+bash eve-ng-preflight-check.sh
 ```
 
-значит, на этом стенде `root@localhost` настроен на парольную аутентификацию, а не на `auth_socket` (как на чистом проверочном стенде). Скрипты этапов 1/2 без настройки подключаются через Unix-socket как `root` без пароля и получат ту же ошибку. Это особенность конкретной установки MySQL, а не ошибка патча.
+Скрипт проверяет:
 
-Выберите один из вариантов.
+- запуск от `root`;
+- что установлена именно **EVE-NG Pro 7.4.0-2-PRO**;
+- доступ к MySQL и базе `eve_ng_db`;
+- наличие таблиц `users`/`users_session_mem` и нужных колонок;
+- какие триггеры этапов 1 и 2 уже установлены;
+- активность MySQL и Apache;
+- наличие `www-data`, `unl_wrapper` и правила `sudo` для `www-data`;
+- наличие `/dev/kvm` — это предупреждение, а не ошибка: без него патчи работают, но QEMU-образы не запустятся.
 
-### Вариант 0-A: `.mylogin.cnf` (так исправляли на `eve-nur`)
+В терминале результат выводится цветом: `[  OK  ]` зелёный, `[ВНИМАНИЕ]` жёлтый, `[ ОШИБКА ]` красный. Для логов есть `--no-color`. Код возврата `0` — ошибок нет (предупреждения допустимы), `1` — есть ошибки; при красном результате этапы 1 и 2 не запускайте.
+
+### Если скрипт показал Access denied 1045
+
+Если для root MySQL задан пароль, а не используется `auth_socket`, проверка и патчи не смогут подключиться. Это особенность конкретной установки MySQL, а не ошибка патча. Настройте доступ одним из способов и повторите этап 0.
+
+**Вариант 0-A — `.mylogin.cnf` (так исправляли на `eve-nur`):**
 
 ```bash
 (umask 077; mysql_config_editor set --login-path=client --host=localhost --user=root --password)
 ```
 
-Команда запросит пароль root MySQL и сохранит его в `/root/.mylogin.cnf`. После этого `mysql`-клиент и оба скрипта используют эти учётные данные без изменения кода. Проверка:
+Команда запросит пароль root MySQL и сохранит его в `/root/.mylogin.cnf`. После этого `mysql`-клиент и все скрипты используют эти учётные данные без изменения кода. Проверка:
 
 ```bash
 mysql --protocol=socket --user=root -N -e "SELECT 1;"
@@ -311,9 +337,10 @@ mysql --protocol=socket --user=root -N -e "SELECT 1;"
 
 Должно вернуться `1`. Файл `.mylogin.cnf` хранит пароль в обфусцированном, но **не зашифрованном** виде; держите его с правами `600` и не копируйте на другие машины.
 
-### Вариант 0-B: переменная окружения
+**Вариант 0-B — переменная окружения:**
 
 ```bash
+EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-preflight-check.sh
 EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-admin-session-unlock.sh install
 EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-node-role-unlock.sh install
 ```
@@ -324,15 +351,13 @@ EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-node-role-unlock.sh insta
 export EVE_DB_PASSWORD='ваш_пароль_root'
 ```
 
-Пароль передаётся MySQL через `MYSQL_PWD` и не хранится в репозитории.
-
-Не меняйте плагин `root` на `auth_socket` вслепую: это может повлиять на другие инструменты, использующие MySQL под root. Проверить текущий плагин:
+Пароль передаётся MySQL через `MYSQL_PWD` и не хранится в репозитории. Не меняйте плагин `root` на `auth_socket` вслепую: это может повлиять на другие инструменты. Проверить текущий плагин:
 
 ```bash
 mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
 ```
 
-После этапа 0 доступ к базе есть; порядок патчей прежний: [этап 1](#установка), затем [этап 2](README.node-role.md).
+Когда этап 0 пройден без ошибок, порядок дальше прежний: [этап 1](#установка), затем [этап 2](README.node-role.md).
 
 ## Установка
 
@@ -484,7 +509,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Симптом | Вероятная причина | Решение |
 |---|---|---|
 | `[FAIL] Could not connect to MySQL database 'eve_ng_db'` | Запуск не от `root`, MySQL не запущен или нужен другой доступ | Проверьте `systemctl status mysql`, запустите от `root`, при необходимости задайте `EVE_DB_*` (см. ниже) |
-| `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | У `root@localhost` парольная аутентификация вместо `auth_socket`; скрипт подключается без пароля | Выполните [Этап 0](#этап-0-mysql-root-с-паролем): `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` |
+| `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | У `root@localhost` парольная аутентификация вместо `auth_socket`; скрипт подключается без пароля | Выполните [Этап 0](#этап-0-проверка-стенда): `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` |
 | `[FAIL] Tables users/users_session_mem were not found` | Не та база или другая версия EVE-NG | Проверьте `SHOW DATABASES`, `SHOW TABLES FROM eve_ng_db`; не применяйте `--force` вслепую |
 | `[FAIL] Refusing to replace it` | Триггер с тем же именем уже есть, но его текст отличается | Посмотрите `SHOW TRIGGERS ...`, затем при необходимости `--force install` |
 | Вход всё ещё даёт `402 Insufficient Licenses` | Триггер не установлен или удалён | `status`, `SHOW TRIGGERS`; выполните `install` |
@@ -499,7 +524,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 
 ### Если MySQL root с паролем
 
-Инструкция вынесена в отдельный [Этап 0: MySQL root с паролем](#этап-0-mysql-root-с-паролем).
+Инструкция вынесена в отдельный [Этап 0: проверка стенда](#этап-0-проверка-стенда).
 
 ### Диагностические команды
 
@@ -569,6 +594,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── USER-MANAGEMENT.md
 ├── THIRD-PARTY-NOTICES.md
 ├── SHA256SUMS
+├── eve-ng-preflight-check.sh
 ├── eve-ng-admin-session-unlock.sh
 ├── eve-ng-node-role-unlock.sh
 ├── payload
@@ -579,6 +605,7 @@ bash eve-ng-admin-session-unlock.sh status
     └── eve-ng-node-role-unlock-v2.0.0.tar.gz
 ```
 
+- `eve-ng-preflight-check.sh` — этап 0: цветная проверка версии EVE-NG, MySQL, схемы БД, служб и окружения.
 - `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат этапа 1.
 - `eve-ng-node-role-unlock.sh` — установщик/проверка/откат этапа 2; использует `payload/`.
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
