@@ -11,7 +11,8 @@
 - Скрипт `eve-ng-preflight-check.sh` для этапа 0: проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД, службы, sudo-правило и `/dev/kvm`; выводит результат по-русски зелёным/жёлтым/красным.
 - Блок «С чего начать» с кнопками-переходами и свёрнутое содержание README.
 - Этап 0 различает виртуальную машину (Proxmox) и физический сервер и даёт разные подсказки по KVM: nested virtualization против VT-x/AMD-V и модулей `kvm_intel`/`kvm_amd`.
-- Официальный Eltex vESR 1.46.2: документация [ELTEX-VESR.md](ELTEX-VESR.md), шаблон [templates/vesr.yml](templates/vesr.yml), ссылка на облачный комплект; образ в GitHub не загружается.
+- Официальный Eltex vESR 1.46.2: документация [ELTEX-VESR.md](ELTEX-VESR.md), шаблон [templates/vesr.yml](templates/vesr.yml).
+- GitHub Release `eltex-v1.46.2` с нужным для EVE-NG файлом `vesr-1.46.2-build17-serial.qcow2` и `.md5`; полный комплект остаётся в облаке владельца.
 
 ### Проверено
 

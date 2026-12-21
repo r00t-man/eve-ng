@@ -1,8 +1,12 @@
 # Eltex vESR 1.46.2 для EVE-NG
 
-Официальный комплект **Eltex vESR 1.46.2 build17**, полученный от Eltex по запросу. Образы не входят в GitHub-релиз (проприетарное ПО Eltex) и доступны по ссылке владельца репозитория:
+Официальный комплект **Eltex vESR 1.46.2 build17**, полученный от Eltex по запросу. Для EVE-NG нужен только serial-образ; он и контрольная сумма доступны в GitHub Release:
 
-**[Скачать комплект vESR 1.46.2](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4)**
+**[GitHub Release eltex-v1.46.2](https://github.com/r00t-man/eve-ng/releases/tag/eltex-v1.46.2)** — [vesr-1.46.2-build17-serial.qcow2](https://github.com/r00t-man/eve-ng/releases/download/eltex-v1.46.2/vesr-1.46.2-build17-serial.qcow2), [vesr-1.46.2-build17.md5](https://github.com/r00t-man/eve-ng/releases/download/eltex-v1.46.2/vesr-1.46.2-build17.md5).
+
+Полный официальный комплект (ISO, VGA-образ, VDI, VMDK, firmware, PDF) остаётся в облаке владельца:
+
+**[Полный комплект vESR 1.46.2](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4)**
 
 ## Что это
 
@@ -50,7 +54,7 @@ System licence key:    not configured
 
 Проверено на EVE-NG Pro 7.4.0-2-PRO в Proxmox-VM с включённой вложенной виртуализацией (KVM доступен).
 
-1. Скопируйте `vesr-1.46.2-build17-serial.qcow2` из облачного комплекта в EVE-NG **как `hda.qcow2`**:
+1. Скопируйте `vesr-1.46.2-build17-serial.qcow2` из GitHub Release (или полного облачного комплекта) в EVE-NG **как `hda.qcow2`**:
 
    ```bash
    mkdir -p /opt/unetlab/addons/qemu/vesr-1.46.2
@@ -110,4 +114,4 @@ vesr# show licence
 
 ## Лицензии и распространение
 
-Файлы vESR — проприетарное ПО Eltex, не покрываются MIT-лицензией репозитория. Образ не загружается в GitHub, а берётся по ссылке на облако владельца репозитория. Перед публичным распространением образа сверьтесь с условиями Eltex; перед использованием в продакшене нужна действующая лицензия ELM.
+Файлы vESR — проприетарное ПО Eltex, не покрываются MIT-лицензией репозитория. В GitHub Release загружены только `vesr-1.46.2-build17-serial.qcow2` и `.md5`; полный комплект лежит в облаке владельца. Перед публичным распространением образа сверьтесь с условиями Eltex; перед использованием в продакшене нужна действующая лицензия ELM.
