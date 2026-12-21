@@ -48,4 +48,4 @@ umask 077
 mysql_config_editor set --login-path=client --host=localhost --user=root --password
 ```
 
-После этого оба этапа проходят проверку: `status` Stage 1 и Stage 2 возвращает `[ OK ]`. Порядок и альтернатива через `EVE_DB_PASSWORD` описаны в разделе [«Если MySQL root с паролем»](README.md#если-mysql-root-с-паролем) в README.
+После этого оба этапа проходят проверку: `status` Stage 1 и Stage 2 возвращает `[ OK ]`. Порядок и альтернатива через `EVE_DB_PASSWORD` описаны в разделе [«Этап 0: MySQL root с паролем»](README.md#этап-0-mysql-root-с-паролем) в README.

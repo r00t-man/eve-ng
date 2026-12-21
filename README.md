@@ -12,15 +12,16 @@
 
 Проверка 19.12.2026 проведена на чистой EVE-NG Pro **7.4.0-2-PRO**, установленной из **EVE-NG Pro Full ISO 7.4.0-2** (10 ГБ, with dockers). Ссылки на ISO и результаты — в разделе [Чистая установка EVE-NG](#чистая-установка-eve-ng).
 
-## ⚠️ ДВА ЭТАПА — ВАЖНО
+## ⚠️ ЭТАП 0 + ДВА ЭТАПА — ВАЖНО
 
 | Шаг | Этап | Что делает | Пакет |
 |---|---|---|---|
+| **0** | **MySQL root с паролем** | Проверка доступа к базе; при ошибке `1045` — настройка `.mylogin.cnf` или `EVE_DB_PASSWORD` | — |
 | **1** | **Admin-сессии** | Снимает лимит **2 одновременных admin-сессий** | [eve-ng-admin-session-unlock v1.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v1.0.0) |
 | **2** | **Ноды и роли** | Поднимает лимит **7 → 100**; разрешает `editor`/`user`; сохраняет их роли в API | [eve-ng-node-role-unlock v2.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v2.0.0) |
 
 > [!IMPORTANT]
-> **Порядок: сначала этап 1, затем этап 2.** Этот README описывает **этап 1**. <br>
+> **Порядок:** [этап 0](#этап-0-mysql-root-с-паролем) — только если MySQL root с паролем; затем **этап 1**, затем **этап 2**. Этот README описывает **этап 1**. <br>
 > Документация этапа 2: [README.node-role.md](README.node-role.md). Если установить только этап 2, лимит 2 admin-сессий останется.
 
 > [!WARNING]
@@ -42,6 +43,7 @@
 - [Совместимость](#совместимость)
 - [Чистая установка EVE-NG](#чистая-установка-eve-ng)
 - [Требования](#требования)
+- [Этап 0: MySQL root с паролем](#этап-0-mysql-root-с-паролем)
 - [Установка](#установка)
 - [Проверка](#проверка)
 - [Откат](#откат)
@@ -271,7 +273,66 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 - Запущенный MySQL с базой `eve_ng_db`.
 - EVE-NG 7.4.0-2-PRO (тестировалось на этой версии).
 - Сделайте резервную копию `eve_ng_db` перед первым применением. Скрипт резервные копии не делает.
-- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Если у `root@localhost` парольная аутентификация и `mysql --user=root` не проходит, настройте `.mylogin.cnf` или `EVE_DB_PASSWORD` — см. разделы [Диагностика](#диагностика) и [Если MySQL root с паролем](#если-mysql-root-с-паролем).
+- По умолчанию скрипт использует локальный MySQL через Unix-socket как `root`. Если у `root@localhost` парольная аутентификация и `mysql --user=root` не проходит, выполните [Этап 0](#этап-0-mysql-root-с-паролем): `.mylogin.cnf` или `EVE_DB_PASSWORD`.
+
+## Этап 0: MySQL root с паролем
+
+Это **не патч** и не часть этапов 1–2 — только подготовка доступа к MySQL. Пропустите его, если на стенде `mysql` под root работает без пароля.
+
+Проверьте подключение:
+
+```bash
+mysql --protocol=socket --user=root -N -e "SELECT 1;"
+```
+
+Если вернулось `1` — переходите сразу к [установке](#установка).
+
+Если появилась ошибка:
+
+```text
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+```
+
+значит, на этом стенде `root@localhost` настроен на парольную аутентификацию, а не на `auth_socket` (как на чистом проверочном стенде). Скрипты этапов 1/2 без настройки подключаются через Unix-socket как `root` без пароля и получат ту же ошибку. Это особенность конкретной установки MySQL, а не ошибка патча.
+
+Выберите один из вариантов.
+
+### Вариант 0-A: `.mylogin.cnf` (так исправляли на `eve-nur`)
+
+```bash
+(umask 077; mysql_config_editor set --login-path=client --host=localhost --user=root --password)
+```
+
+Команда запросит пароль root MySQL и сохранит его в `/root/.mylogin.cnf`. После этого `mysql`-клиент и оба скрипта используют эти учётные данные без изменения кода. Проверка:
+
+```bash
+mysql --protocol=socket --user=root -N -e "SELECT 1;"
+```
+
+Должно вернуться `1`. Файл `.mylogin.cnf` хранит пароль в обфусцированном, но **не зашифрованном** виде; держите его с правами `600` и не копируйте на другие машины.
+
+### Вариант 0-B: переменная окружения
+
+```bash
+EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-admin-session-unlock.sh install
+EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-node-role-unlock.sh install
+```
+
+Для длительной работы в текущей сессии можно экспортировать переменную:
+
+```bash
+export EVE_DB_PASSWORD='ваш_пароль_root'
+```
+
+Пароль передаётся MySQL через `MYSQL_PWD` и не хранится в репозитории.
+
+Не меняйте плагин `root` на `auth_socket` вслепую: это может повлиять на другие инструменты, использующие MySQL под root. Проверить текущий плагин:
+
+```bash
+mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
+```
+
+После этапа 0 доступ к базе есть; порядок патчей прежний: [этап 1](#установка), затем [этап 2](README.node-role.md).
 
 ## Установка
 
@@ -423,7 +484,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Симптом | Вероятная причина | Решение |
 |---|---|---|
 | `[FAIL] Could not connect to MySQL database 'eve_ng_db'` | Запуск не от `root`, MySQL не запущен или нужен другой доступ | Проверьте `systemctl status mysql`, запустите от `root`, при необходимости задайте `EVE_DB_*` (см. ниже) |
-| `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | У `root@localhost` парольная аутентификация вместо `auth_socket`; скрипт подключается без пароля | См. [Если MySQL root с паролем](#если-mysql-root-с-паролем): `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` |
+| `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | У `root@localhost` парольная аутентификация вместо `auth_socket`; скрипт подключается без пароля | Выполните [Этап 0](#этап-0-mysql-root-с-паролем): `.mylogin.cnf` login-path `client` или `EVE_DB_PASSWORD` |
 | `[FAIL] Tables users/users_session_mem were not found` | Не та база или другая версия EVE-NG | Проверьте `SHOW DATABASES`, `SHOW TABLES FROM eve_ng_db`; не применяйте `--force` вслепую |
 | `[FAIL] Refusing to replace it` | Триггер с тем же именем уже есть, но его текст отличается | Посмотрите `SHOW TRIGGERS ...`, затем при необходимости `--force install` |
 | Вход всё ещё даёт `402 Insufficient Licenses` | Триггер не установлен или удалён | `status`, `SHOW TRIGGERS`; выполните `install` |
@@ -438,38 +499,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 
 ### Если MySQL root с паролем
 
-Если скрипт падает с таким сообщением:
-
-```text
-ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
-[FAIL] Could not connect to MySQL database 'eve_ng_db'. Run as root, or set EVE_DB_* variables. See --help.
-```
-
-это не ошибка патча. На этом хосте `root@localhost` настроен на парольную аутентификацию (например, `caching_sha2_password`), а скрипт Stage 1/Stage 2 по умолчанию подключается через Unix-socket как `root` без пароля. На чистом проверочном стенде у `root` был `auth_socket`, поэтому пароль не требовался. На изолированном `eve-nur` конфигурация MySQL отличалась — вероятно, из-за локального hardening или ранее заданного пароля root.
-
-Быстрое решение, которое использовалось на `eve-nur` (файл должен быть доступен только root):
-
-```bash
-set -e
-test ! -e /root/.mylogin.cnf
-umask 077
-mysql_config_editor set --login-path=client --host=localhost --user=root --password
-```
-
-После этого `mysql`-клиент использует сохранённые root-учётные данные, и скрипты Stage 1/Stage 2 работают без изменений. Повторный `status` должен показать `[ OK ]`.
-
-Альтернатива без `.mylogin.cnf` — передать пароль через переменную окружения:
-
-```bash
-EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-admin-session-unlock.sh install
-EVE_DB_PASSWORD='ваш_пароль_root' bash eve-ng-node-role-unlock.sh install
-```
-
-`.mylogin.cnf` хранит пароль в обфусцированном, но **не зашифрованном** виде; держите файл с правами `600` и не копируйте на другие машины. Не меняйте аутентификацию `root` в MySQL на `auth_socket` вслепую: это может повлиять на другие инструменты. Проверить текущий плагин можно так:
-
-```bash
-mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
-```
+Инструкция вынесена в отдельный [Этап 0: MySQL root с паролем](#этап-0-mysql-root-с-паролем).
 
 ### Диагностические команды
 
