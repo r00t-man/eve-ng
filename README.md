@@ -3,7 +3,7 @@
 ![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
 ![Платформа](https://img.shields.io/badge/%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0-Ubuntu%2024.04-E95420?style=flat-square)
 ![Оболочка](https://img.shields.io/badge/%D0%BE%D0%B1%D0%BE%D0%BB%D0%BE%D1%87%D0%BA%D0%B0-Bash-4EAA25?style=flat-square)
-![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F%20%D1%80%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F-2.0.0-blue?style=flat-square)
+![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F%20%D1%80%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F-2.0.1-blue?style=flat-square)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-green?style=flat-square)](LICENSE)
 ![Статус](https://img.shields.io/badge/%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE-2ea44f?style=flat-square)
 ![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
@@ -17,8 +17,8 @@
 | Шаг | Этап | Что делает | Пакет |
 |---|---|---|---|
 | **0** | **Проверка стенда** | Проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД и окружение; при ошибке `1045` подсказывает настройку доступа | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
-| **1** | **Admin-сессии** | Снимает лимит **2 одновременных admin-сессий** | [eve-ng-admin-session-unlock v1.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v1.0.0) |
-| **2** | **Ноды и роли** | Поднимает лимит **7 → 100**; разрешает `editor`/`user`; сохраняет их роли в API | [eve-ng-node-role-unlock v2.0.0](https://github.com/r00t-man/eve-ng/releases/tag/v2.0.0) |
+| **1** | **Admin-сессии** | Снимает лимит **2 одновременных admin-сессий** | [eve-ng-admin-session-unlock v1.0.1](https://github.com/r00t-man/eve-ng/releases/tag/v1.0.1) |
+| **2** | **Ноды и роли** | Поднимает лимит **7 → 100**; разрешает `editor`/`user`; сохраняет их роли в API | [eve-ng-node-role-unlock v2.0.1](https://github.com/r00t-man/eve-ng/releases/tag/v2.0.1) |
 
 > [!IMPORTANT]
 > **Порядок:** сначала [этап 0 — проверка стенда](#этап-0-проверка-стенда), затем **этап 1**, затем **этап 2**. Этот README описывает **этап 1**. <br>
@@ -76,14 +76,14 @@
 |---|---|
 | **Скрипт этапа 0 — проверка стенда** | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
-| **Архив этапа 1 v1.0.0** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
-| **Этап 2, архив v2.0.0** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
+| **Архив этапа 1 v1.0.1** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.1/eve-ng-admin-session-unlock-v1.0.1.tar.gz) |
+| **Этап 2, архив v2.0.1** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.1/eve-ng-node-role-unlock-v2.0.1.tar.gz) |
 | **Образы устройств, набор образов v1.0.0** (Cisco + MikroTik; опционально Cat9k) | [eve-ng-image-pack-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/images-v1.0.0/eve-ng-image-pack-v1.0.0.tar.gz) — [инструкция](IMAGE-PACK.md) |
 | **Eltex vESR 1.46.2** (официальный, демо; serial-образ) | [GitHub Release](https://github.com/r00t-man/eve-ng/releases/tag/eltex-v1.46.2) — [полный комплект](https://cloud.mail.ru/public/rqGu/J8Nch2Hq4) — [инструкция](ELTEX-VESR.md) |
 | **Документация этапа 2** | [README.node-role.md](https://raw.githubusercontent.com/r00t-man/eve-ng/main/README.node-role.md) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
-| **Исходники тега v1.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.0.tar.gz) |
-| **Исходники тега v2.0.0** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v2.0.0.tar.gz) |
+| **Исходники тега v1.0.1** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v1.0.1.tar.gz) |
+| **Исходники тега v2.0.1** | [архив GitHub](https://github.com/r00t-man/eve-ng/archive/refs/tags/v2.0.1.tar.gz) |
 
 Клонирование репозитория:
 
@@ -106,11 +106,11 @@ sha256sum -c SHA256SUMS
 
 ### Скачанный архив
 
-Скачайте `SHA256SUMS` и архив в один каталог. В `SHA256SUMS` строка архива имеет путь `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz`. Проверьте хеш:
+Скачайте `SHA256SUMS` и архив в один каталог. В `SHA256SUMS` строка архива имеет путь `dist/eve-ng-admin-session-unlock-v1.0.1.tar.gz`. Проверьте хеш:
 
 ```bash
-grep 'dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz' SHA256SUMS
-sha256sum eve-ng-admin-session-unlock-v1.0.0.tar.gz
+grep 'dist/eve-ng-admin-session-unlock-v1.0.1.tar.gz' SHA256SUMS
+sha256sum eve-ng-admin-session-unlock-v1.0.1.tar.gz
 ```
 
 Хеши должны совпасть.
@@ -134,7 +134,7 @@ sha256sum -c SHA256SUMS
 
 ## Второй этап: ноды и роли
 
-Второй этап — отдельный пакет `eve-ng-node-role-unlock` v2.0.0:
+Второй этап — отдельный пакет `eve-ng-node-role-unlock` v2.0.1:
 
 - поднимает лимит нод с **7 до 100**;
 - разрешает роли `editor` и `user` и сохраняет их роли в API (без превращения в `admin`);
@@ -146,7 +146,7 @@ sha256sum -c SHA256SUMS
 1. Установите и проверьте **этап 1** (этот документ).
 2. Установите **этап 2**:
    ```bash
-   tar -xzf eve-ng-node-role-unlock-v2.0.0.tar.gz
+   tar -xzf eve-ng-node-role-unlock-v2.0.1.tar.gz
    cd eve-ng-node-role-unlock
    sudo bash eve-ng-node-role-unlock.sh install
    sudo bash eve-ng-node-role-unlock.sh status
@@ -211,7 +211,7 @@ WHERE role = 'admin'
 CREATE TRIGGER trg_eve_license_admin_session_mask
 BEFORE UPDATE ON users
 FOR EACH ROW
-SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 0, NEW.session);
+SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 1, NEW.session);
 ```
 
 Что происходит при входе администратора:
@@ -223,7 +223,7 @@ POST /api/auth/login
 UPDATE users SET session = <now>, cookie = ...
         │
         ▼
-BEFORE UPDATE trigger: NEW.session = 0
+BEFORE UPDATE trigger: NEW.session = 1
         │
         ├──► users_session_mem: сохраняется реальная активная сессия
         │
@@ -234,7 +234,7 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 200 OK; cookie выдаётся, пользователь работает
 ```
 
-Активные сессии продолжают храниться в `users_session_mem`; именно её использует авторизация по cookie. Поле `users.session` у администраторов остаётся `0`, поэтому лицензионный счётчик видит `0`. Это нормальное состояние для данного патча.
+Активные сессии продолжают храниться в `users_session_mem`; именно её использует авторизация по cookie. Поле `users.session` у администраторов устанавливается в `1` — это ненулевое, но заведомо старое значение: лицензионный счётчик `session > now-60` его не учитывает, а EVE-NG не считает сессию отсутствующей. Значение `0` в некоторых сборках приводило к тому, что `session-sync` удалял запись из `users_session_mem` и администратора разлогинивало через несколько секунд после входа.
 
 Штатные файлы не меняются: `eve-ng.lic`, `.online_lic_state`, `.freemium_enforce.lock`, `functions.php`, `api.php`, ionCube-код и сервисы `licserver`/`eve-helper` остаются штатными. Изменение находится только в MySQL.
 
@@ -285,7 +285,7 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 Результаты проверки на чистой установке:
 
 - до патча третий одновременный `admin` получал `402 Insufficient Licenses`, а `editor`/`user` — `401`;
-- после этапа 1: 31 admin-сессия одновременно, 31/31 `GET /api/auth` через 85 с с периодическими запросами, лицензионный счётчик `users.session` — `0`;
+- после этапа 1: 30 admin-сессий одновременно, 30/30 `GET /api/auth` через 85 с с периодическими запросами, лицензионный счётчик `users.session` — `0`;
 - после этапа 2: установщик прошёл self-test; `editor`/`user` входят с `200`, их роли сохраняются; `editor` создал лабораторию и запустил 8 VPCS-нод (все `status=2`) — старый лимит 7 пройден; admin-сессия пережила перезапуск Apache;
 - `/dev/kvm` на проверочной VM отсутствовал, поэтому QEMU-образы и QEMU-ноды на ней не запускались. Проверка этапов 1/2 выполнена на VPCS. Для QEMU-образов нужен `/dev/kvm` и вложенная виртуализация на гипервизоре.
 
@@ -372,18 +372,21 @@ mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
 
 ## Установка
 
+> [!WARNING]
+> Если ранее был установлен этап 1 **v1.0.0** и администратора разлогинивает через несколько секунд после входа — обновитесь до **v1.0.1**. Старый триггер записывал `users.session = 0`; новый записывает `1`. Установка поверх старого триггера: `bash eve-ng-admin-session-unlock.sh --force install` либо `rollback`, затем `install`.
+
 ### Вариант 1: через архив (рекомендуется)
 
 Скачайте архив на стенд. Если стенд имеет доступ в интернет:
 
 ```bash
-curl -fLO https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz
+curl -fLO https://github.com/r00t-man/eve-ng/releases/download/v1.0.1/eve-ng-admin-session-unlock-v1.0.1.tar.gz
 ```
 
 Если GitHub недоступен со стенда — скачайте архив на рабочую машину и скопируйте:
 
 ```bash
-scp eve-ng-admin-session-unlock-v1.0.0.tar.gz root@IP_СТЕНДА:/root/
+scp eve-ng-admin-session-unlock-v1.0.1.tar.gz root@IP_СТЕНДА:/root/
 ssh root@IP_СТЕНДА
 ```
 
@@ -391,7 +394,7 @@ ssh root@IP_СТЕНДА
 
 ```bash
 cd /root
-tar -xzf eve-ng-admin-session-unlock-v1.0.0.tar.gz
+tar -xzf eve-ng-admin-session-unlock-v1.0.1.tar.gz
 cd eve-ng-admin-session-unlock
 bash eve-ng-admin-session-unlock.sh --dry-run install
 bash eve-ng-admin-session-unlock.sh install
@@ -507,9 +510,9 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
   ```
   Ограничение снимает [второй этап](README.node-role.md).
 - **Если установлен только этап 1, лимит 7 одновременно запущенных нод не снимается.** Для 30 пользователей нужны учётки с ролью `admin`; лимит нод — отдельное ограничение. Второй этап поднимает его до 100.
-- **`users.session` у администраторов всегда 0.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности. После второго этапа то же относится к `editor`/`user`.
+- **`users.session` у администраторов всегда 1.** Реальные сессии хранятся в `users_session_mem`. Если сторонний мониторинг или экран смотрит именно `users.session` для определения «онлайн», его данные могут отличаться от фактической активности. После второго этапа то же относится к `editor`/`user`.
 - **Уже открытые сессии после установки этапа 1.** Их строки `users.session` могут оставаться ненулевыми до 60-секундного окна подсчёта; новые входы при этом уже проходят. Если `COUNT(session)` сразу после установки показывает 2, подождите до минуты или перезайдите.
-- **API-сессии и бездействие.** В проверке 31 admin-сессия удерживалась периодическими запросами `/api/auth` более 85 с; сессия без активности может быть завершена `session-sync`. Для длительных API-клиентов используйте периодический вызов `/api/auth`.
+- **API-сессии и бездействие.** В проверке 30 admin-сессий удерживались периодическими запросами `/api/auth` более 85 с; сессия без активности может быть завершена `session-sync`. Для длительных API-клиентов используйте периодический вызов `/api/auth`.
 - **Обновление/восстановление БД.** Триггер хранится в MySQL. Восстановление `eve_ng_db` из дампа без триггера или пересоздание базы потребуют повторного `install`.
 - **Другая версия EVE-NG.** Проверялась только 7.4.0-2-PRO. На другой версии проверьте механизм входа и схему БД на тестовом стенде; скрипт предупредит о версии.
 
@@ -526,7 +529,8 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Вход всё ещё даёт `402 Insufficient Licenses` | Триггер не установлен или удалён | `status`, `SHOW TRIGGERS`; выполните `install` |
 | Вход даёт `401 Freemium edition: only administrators may log in (31)` | Учётка имеет роль `editor` или `user` | Создайте учётку с ролью `admin` |
 | Пользователь не входит, ошибка авторизации | У API-созданной локальной учётки пустой `extauth` | `UPDATE users SET extauth='internal', html5=1 WHERE username='...'` |
-| `status` показывает `users.session` > 0 | Триггер отсутствует или не сработал | Проверьте `SHOW TRIGGERS`; в 7.4.0-2-PRO вход обновляет `users.session` через `UPDATE` |
+| `status` показывает активный лицензионный счётчик > 0 | Триггер отсутствует или не сработал | Проверьте `SHOW TRIGGERS`; в 7.4.0-2-PRO вход обновляет `users.session` через `UPDATE` |
+| После входа `admin` разлогинивает через несколько секунд, `users_session_mem` пропадает | Версия v1.0.0 записывала `users.session = 0`; `session-sync` считал сессию отсутствующей | Обновитесь до v1.0.1: `bash eve-ng-admin-session-unlock.sh --force install` (или `rollback` → `install`) |
 | После обновления/восстановления БД лимит вернулся | Триггер пропал | Повторно выполните `install` |
 | Экран лицензии показывает 2 администратора | Это не ошибка патча | Лимит взят из лицензии; скрипт обходит счётчик сессий, а не меняет лицензию |
 | Не работают роли `editor`/`user` | Ограничение freemium | Так задумано; патч его не меняет |
@@ -615,8 +619,8 @@ bash eve-ng-admin-session-unlock.sh status
 ├── templates
 │   └── vesr.yml
 └── dist
-    ├── eve-ng-admin-session-unlock-v1.0.0.tar.gz
-    └── eve-ng-node-role-unlock-v2.0.0.tar.gz
+    ├── eve-ng-admin-session-unlock-v1.0.1.tar.gz
+    └── eve-ng-node-role-unlock-v2.0.1.tar.gz
 ```
 
 - `eve-ng-preflight-check.sh` — этап 0: цветная проверка версии EVE-NG, MySQL, схемы БД, служб и окружения.
@@ -630,8 +634,8 @@ bash eve-ng-admin-session-unlock.sh status
 - `VERIFICATION.md` — журнал проверок на чистой EVE-NG и изолированном стенде.
 - `payload/ic_patch.c` — исходник runtime-хука; `payload/ic_patch.so` — собранный хук PHP 8.3 x86_64.
 - `THIRD-PARTY-NOTICES.md` — лицензия и атрибуция `ioncube-unpacker`.
-- `dist/eve-ng-admin-session-unlock-v1.0.0.tar.gz` — архив этапа 1.
-- `dist/eve-ng-node-role-unlock-v2.0.0.tar.gz` — архив этапа 2 (скрипт, `payload/`, README, лицензии, контрольные суммы).
+- `dist/eve-ng-admin-session-unlock-v1.0.1.tar.gz` — архив этапа 1.
+- `dist/eve-ng-node-role-unlock-v2.0.1.tar.gz` — архив этапа 2 (скрипт, `payload/`, README, лицензии, контрольные суммы).
 - `SHA256SUMS` — контрольные суммы файлов репозитория.
 - `CHANGELOG.md` — история версий.
 - `LICENSE` — текст лицензии MIT.
