@@ -14,12 +14,12 @@
 #
 set -Eeuo pipefail
 
-SCRIPT_VERSION="2.0.0"
+SCRIPT_VERSION="2.0.1"
 TESTED_VERSION="7.4.0-2-PRO"
 DEFAULT_DB="eve_ng_db"
 
 TRIGGER_NAME="trg_eve_license_editor_user_session_mask"
-EXPECTED_BODY="set new.session = if(new.role in ('editor','user') and new.session is not null, 0, new.session)"
+EXPECTED_BODY="set new.session = if(new.role in ('editor','user') and new.session is not null, 1, new.session)"
 ADMIN_TRIGGER_NAME="trg_eve_license_admin_session_mask"
 
 PATCH_DIR="/opt/eve-ng-patch"
@@ -457,7 +457,7 @@ install_cmd() {
         else
             info "[dry-run] Trigger ${TRIGGER_NAME} already matches; keep it."
         fi
-        info "[dry-run] UPDATE users SET session=0 WHERE role IN ('editor','user') AND session IS NOT NULL;"
+        info "[dry-run] UPDATE users SET session=1 WHERE role IN ('editor','user') AND session IS NOT NULL;"
         info "[dry-run] Smoke-test unl_wrapper via sudo as www-data."
         return 0
     fi
@@ -522,14 +522,14 @@ install_cmd() {
         run_sql "DROP TRIGGER IF EXISTS ${TRIGGER_NAME}"
     fi
     if [[ "$TRIGGER_STATUS" != "match" ]]; then
-        run_sql "CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 0, NEW.session)"
+        run_sql "CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 1, NEW.session)"
     fi
-    run_sql "UPDATE users SET session = 0 WHERE role IN ('editor','user') AND session IS NOT NULL"
+    run_sql "UPDATE users SET session = 1 WHERE role IN ('editor','user') AND session IS NOT NULL"
 
     check_trigger_state
     [[ "$TRIGGER_STATUS" == "match" ]] || die "Trigger verification failed after creation. Check SHOW TRIGGERS LIKE '${TRIGGER_NAME}';"
     ok "Editor/user session trigger '${TRIGGER_NAME}' is installed and verified."
-    info "Existing editor/user session counters were set to 0."
+    info "Existing editor/user session counters were set to 1."
 
     if command -v runuser >/dev/null 2>&1 && command -v sudo >/dev/null 2>&1; then
         if runuser -u www-data -- sudo -n /opt/unetlab/wrappers/unl_wrapper -a platform >/dev/null 2>&1; then

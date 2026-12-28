@@ -3,7 +3,7 @@
 ![EVE-NG](https://img.shields.io/badge/EVE--NG-7.4.0--2--PRO-2b6cb0?style=flat-square)
 ![Платформа](https://img.shields.io/badge/%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0-Ubuntu%2024.04-E95420?style=flat-square)
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square)
-![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-2.0.0-blue?style=flat-square)
+![Версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-2.0.1-blue?style=flat-square)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-green?style=flat-square)](LICENSE)
 ![Статус](https://img.shields.io/badge/%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE-2ea44f?style=flat-square)
 ![GiS_NUR](https://img.shields.io/badge/GiS__NUR-blue?style=flat-square)
@@ -48,8 +48,8 @@
 
 | Этап | Что снимает | Пакет |
 |---|---|---|
-| 1 | Лимит 2 одновременных `admin`-сессий (проверено на 30) | `eve-ng-admin-session-unlock` v1.0.0 |
-| 2 | Лимит 7 нод → 100; доступ и сессии `editor`/`user`; сохранение ролей `editor`/`user` в API | **этот пакет**, v2.0.0 |
+| 1 | Лимит 2 одновременных `admin`-сессий (проверено на 30) | `eve-ng-admin-session-unlock` v1.0.1 |
+| 2 | Лимит 7 нод → 100; доступ и сессии `editor`/`user`; сохранение ролей `editor`/`user` в API | **этот пакет**, v2.0.1 |
 
 Оба этапа рассчитаны на **EVE-NG 7.4.0-2-PRO**. Ставьте сначала этап 1, затем этап 2. Если MySQL `root@localhost` требует пароль, перед ними выполните подготовительный [Этап 0](README.md#этап-0-проверка-стенда).
 
@@ -57,8 +57,8 @@
 
 | Артефакт | Ссылка |
 |---|---|
-| **Этап 2, архив v2.0.0** (скрипт + `payload/` + README + лицензии) | [eve-ng-node-role-unlock-v2.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.0/eve-ng-node-role-unlock-v2.0.0.tar.gz) |
-| **Этап 1** (обязателен для admin-сессий) | [eve-ng-admin-session-unlock-v1.0.0.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.0/eve-ng-admin-session-unlock-v1.0.0.tar.gz) |
+| **Этап 2, архив v2.0.1** (скрипт + `payload/` + README + лицензии) | [eve-ng-node-role-unlock-v2.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.1/eve-ng-node-role-unlock-v2.0.1.tar.gz) |
+| **Этап 1** (обязателен для admin-сессий) | [eve-ng-admin-session-unlock-v1.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.1/eve-ng-admin-session-unlock-v1.0.1.tar.gz) |
 | **Контрольные суммы** | [SHA256SUMS](https://raw.githubusercontent.com/r00t-man/eve-ng/main/SHA256SUMS) |
 | **Исходник runtime-хука** | [payload/ic_patch.c](payload/ic_patch.c) |
 | **Репозиторий** | [r00t-man/eve-ng](https://github.com/r00t-man/eve-ng) |
@@ -75,9 +75,9 @@ cd eve-ng
 После скачивания архива проверьте `SHA256SUMS` и распакуйте его:
 
 ```bash
-sha256sum eve-ng-node-role-unlock-v2.0.0.tar.gz
+sha256sum eve-ng-node-role-unlock-v2.0.1.tar.gz
 sha256sum -c SHA256SUMS
-tar -xzf eve-ng-node-role-unlock-v2.0.0.tar.gz
+tar -xzf eve-ng-node-role-unlock-v2.0.1.tar.gz
 cd eve-ng-node-role-unlock
 sha256sum -c SHA256SUMS
 ```
@@ -98,7 +98,7 @@ sha256sum -c SHA256SUMS
 CREATE TRIGGER trg_eve_license_editor_user_session_mask
 BEFORE UPDATE ON users
 FOR EACH ROW
-SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 0, NEW.session);
+SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 1, NEW.session);
 ```
 
 Триггер первого этапа `trg_eve_license_admin_session_mask` остаётся на месте.
@@ -185,6 +185,9 @@ SET NEW.session = IF(NEW.role IN ('editor','user') AND NEW.session IS NOT NULL, 
 > [!IMPORTANT]
 > Сначала установите этап 1. Он снимает лимит 2 admin-сессии. Этап 2 рассчитан на работу **совместно** с ним. Если установить только этап 2, лимит 7 нод и роли editor/user снимутся, но лимит 2 admin-сессий останется.
 
+> [!WARNING]
+> Если ранее был установлен этап 2 **v2.0.0**, его триггер записывал `users.session = 0`. Для обновления до **v2.0.1** выполните `bash eve-ng-node-role-unlock.sh install --force` либо `rollback`, затем `install`.
+
 > [!NOTE]
 > Если MySQL root требует пароль и подключение даёт `ERROR 1045`, сначала выполните [Этап 0](README.md#этап-0-проверка-стенда).
 
@@ -203,7 +206,7 @@ sudo bash eve-ng-admin-session-unlock.sh status
 Распакуйте архив и проверьте хеши:
 
 ```bash
-tar -xzf eve-ng-node-role-unlock-v2.0.0.tar.gz
+tar -xzf eve-ng-node-role-unlock-v2.0.1.tar.gz
 cd eve-ng-node-role-unlock
 sha256sum -c SHA256SUMS
 ```
@@ -287,6 +290,8 @@ sudo bash eve-ng-node-role-unlock.sh rollback
 
 Повторная проверка **19.12.2026** на чистой установке EVE-NG Pro 7.4.0-2-PRO из Full ISO подтвердила: этап 1 выдержал 31 admin-сессию (31/31 `GET /api/auth` через 85 с с периодическими запросами), `editor`/`user` входят после этапа 2 с сохранением ролей, а `editor` запустил 8 VPCS-нод подряд. На проверочной VM отсутствовал `/dev/kvm`, поэтому QEMU-образы в этой проверке не запускались; для них нужна вложенная виртуализация.
 
+**29.12.2026:** после исправления значение `users.session` изменено с `0` на `1`; на чистой EVE-NG Pro 7.4.0-2-PRO проверены 30 одновременных admin-сессий (все входы и `GET /api/auth` — `200`), сохранение сессий admin/editor/user без запросов более 45 с и лицензионный счётчик `0`. Подробности — в [VERIFICATION.md](VERIFICATION.md).
+
 ## Откат
 
 ```bash
@@ -314,7 +319,7 @@ sudo bash eve-ng-admin-session-unlock.sh rollback
 
 - **Онлайн-проверка freemium остаётся.** Патч меняет лимит нод (7 → 100) и ролевую проверку, но не отключает `isOnlineFreemiumGranted()`/`resolveAndEnforceLicenseState()`. При недействительном онлайн-состоянии EVE-NG старт нод всё ещё может быть отклонён (коды 98/99), а фоновая проверка может остановить ноды. На протестированном стенде онлайн-состояние было валидно. Это не «полностью офлайн-лицензия».
 - **Текст ошибки 29** в штатных сообщениях EVE-NG может по-прежнему содержать «maximum 7 running nodes»; фактический лимит в коде — 100. Сообщение находится в зашифрованных языковых данных и в этом патче не переписывается.
-- **`users.session` для ролей обнуляется.** Это нужно для снятия лицензионного подсчёта. Активные сессии хранятся в `users_session_mem`; нормальный idle-timeout сессий сохраняется. Не считайте `users.session = 0` признаком поломки.
+- **`users.session` для ролей устанавливается в 1.** Это ненулевое, но заведомо старое значение: лицензионный счётчик `session > now-60` его не учитывает, а EVE-NG не считает сессию отсутствующей. Значение `0` в некоторых сборках приводило к удалению записи из `users_session_mem` и разлогину. Активные сессии хранятся в `users_session_mem`; нормальный idle-timeout сессий сохраняется.
 - **В API-ответе license counts** для `editors`/`users` могут отображаться как `1000`, потому что хук поднимает эти свойства в памяти. Это не реальные купленные лицензии, а часть обхода.
 - **Только PHP-путь через Apache и `unl_wrapper` под sudo.** Прямой запуск `unl_wrapper` от root в обход sudo/`www-data` может не получить хук и будет использовать старые проверки. Штатный UI/API использует `sudo` и покрыт патчем.
 - **Зависимость от версии.** Хук рассчитан на EVE-NG 7.4.0-2-PRO / ionCube Loader 15.5.0 / PHP 8.3 и имена функций, указанные выше. После обновления EVE-NG установщик нужно перепроверить; при изменении структуры ionCube-исполнителя может потребоваться пересборка/адаптация хука.
@@ -395,6 +400,11 @@ eve-ng-node-role-unlock/
 `payload/ic_patch.c` основан на проекте [portbuster/ioncube-unpacker](https://codeberg.org/portbuster/ioncube-unpacker) (MIT, Copyright (c) 2026 ionCube unpacker contributors). Исходный проект, в свою очередь, следует технике из статьи Julien Voisin «Unpacking ionCube». Полный текст MIT-лицензии и атрибуция находятся в `THIRD-PARTY-NOTICES.md`.
 
 ## История изменений
+
+### v2.0.1 — 2026-12-29
+
+- Триггер сессий `editor`/`user` теперь записывает `users.session = 1` вместо `0` (ненулевое значение вне 60-секундного окна учёта лицензии). Это устраняет разлогин, который мог возникать из-за удаления записи `users_session_mem` при `session = 0`.
+- Совместимо с этапом 1 v1.0.1; при обновлении установите его с `--force` или через `rollback` → `install`.
 
 ### v2.0.0 — 2026-12-18
 

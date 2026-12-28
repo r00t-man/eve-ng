@@ -4,7 +4,7 @@
 #
 # Removes the LEGAL licence cap on the number of concurrent EVE-NG
 # administrator sessions by installing a MySQL trigger that keeps
-# users.session at 0 for admin rows.  Active sessions remain in
+# users.session at 1 for admin rows.  Active sessions remain in
 # users_session_mem, so login-by-cookie continues to work.
 #
 # Tested on EVE-NG 7.4.0-2-PRO (Ubuntu 24.04, MySQL 8.0).
@@ -15,11 +15,11 @@
 #
 set -Eeuo pipefail
 
-SCRIPT_VERSION="1.0.0"
+SCRIPT_VERSION="1.0.1"
 TRIGGER_NAME="trg_eve_license_admin_session_mask"
 TESTED_VERSION="7.4.0-2-PRO"
 DEFAULT_DB="eve_ng_db"
-EXPECTED_BODY="set new.session = if(new.role = 'admin' and new.session is not null, 0, new.session)"
+EXPECTED_BODY="set new.session = if(new.role = 'admin' and new.session is not null, 1, new.session)"
 
 ACTION=""
 DRY_RUN=0
@@ -242,7 +242,7 @@ install_cmd() {
         if [[ "$TRIGGER_STATUS" == "conflict" ]]; then
             info "[dry-run] DROP TRIGGER IF EXISTS ${TRIGGER_NAME};"
         fi
-        info "[dry-run] CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 0, NEW.session);"
+        info "[dry-run] CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 1, NEW.session);"
         return 0
     fi
 
@@ -250,7 +250,7 @@ install_cmd() {
         run_sql "DROP TRIGGER IF EXISTS ${TRIGGER_NAME}"
     fi
 
-    run_sql "CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 0, NEW.session)"
+    run_sql "CREATE TRIGGER ${TRIGGER_NAME} BEFORE UPDATE ON users FOR EACH ROW SET NEW.session = IF(NEW.role = 'admin' AND NEW.session IS NOT NULL, 1, NEW.session)"
 
     check_trigger_state
     [[ "$TRIGGER_STATUS" == "match" ]] || die "The trigger was created, but verification failed. Check: SHOW TRIGGERS LIKE '${TRIGGER_NAME}';"
