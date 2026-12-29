@@ -59,6 +59,7 @@
 - [Требования](#требования)
 - [Этап 0: проверка стенда](#этап-0-проверка-стенда)
 - [Установка](#установка)
+- [Если архивы уже скопированы вручную](#если-архивы-уже-скопированы-вручную)
 - [Проверка](#проверка)
 - [Откат](#откат)
 - [Ограничения](#ограничения)
@@ -374,6 +375,34 @@ mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
 
 > [!WARNING]
 > Если ранее был установлен этап 1 **v1.0.0** и администратора разлогинивает через несколько секунд после входа — обновитесь до **v1.0.1**. Старый триггер записывал `users.session = 0`; новый записывает `1`. Установка поверх старого триггера: `bash eve-ng-admin-session-unlock.sh --force install` либо `rollback`, затем `install`.
+
+### Если архивы уже скопированы вручную
+
+Если оба архива `eve-ng-admin-session-unlock-v1.0.1.tar.gz` и `eve-ng-node-role-unlock-v2.0.1.tar.gz` уже лежат на сервере (например, в `/opt/unetlab/addons/eve-ng` или `/root`), скопируйте их не нужно — просто распакуйте и установите по порядку:
+
+```bash
+cd /opt/unetlab/addons/eve-ng   # или каталог, куда ты скопировал архивы
+tar -xzf eve-ng-admin-session-unlock-v1.0.1.tar.gz
+tar -xzf eve-ng-node-role-unlock-v2.0.1.tar.gz
+
+cd eve-ng-admin-session-unlock
+sha256sum -c SHA256SUMS
+bash eve-ng-admin-session-unlock.sh --force install
+bash eve-ng-admin-session-unlock.sh status
+
+cd ../eve-ng-node-role-unlock
+sha256sum -c SHA256SUMS
+bash eve-ng-node-role-unlock.sh install --force
+bash eve-ng-node-role-unlock.sh status
+```
+
+Что важно:
+
+- `--force` нужен, если на сервере остался старый триггер **v1.0.0/v2.0.0** со значением `session = 0`; он будет заменён на `1`;
+- порядок — сначала этап 1, затем этап 2;
+- запускать скрипты нужно из распакованных каталогов: этапу 2 нужен `payload/` рядом со скриптом;
+- после обеих команд `status` должен показать `v1.0.1` и `v2.0.1` и `[ OK ]`;
+- если старый триггер уже удалён, `--force` всё равно безопасен.
 
 ### Вариант 1: через архив (рекомендуется)
 
