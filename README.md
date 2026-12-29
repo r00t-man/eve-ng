@@ -76,6 +76,7 @@
 | Артефакт | Ссылка |
 |---|---|
 | **Скрипт этапа 0 — проверка стенда** | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
+| **Исправление TZ для session-sync** (нужно на не-UTC стендах) | [eve-ng-session-sync-tz-fix.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-session-sync-tz-fix.sh) |
 | **Скрипт этапа 1** | [eve-ng-admin-session-unlock.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-admin-session-unlock.sh) |
 | **Архив этапа 1 v1.0.1** (скрипт + документация + лицензия) | [eve-ng-admin-session-unlock-v1.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v1.0.1/eve-ng-admin-session-unlock-v1.0.1.tar.gz) |
 | **Этап 2, архив v2.0.1** (ноды 100 + роли editor/user) | [eve-ng-node-role-unlock-v2.0.1.tar.gz](https://github.com/r00t-man/eve-ng/releases/download/v2.0.1/eve-ng-node-role-unlock-v2.0.1.tar.gz) |
@@ -239,6 +240,22 @@ SELECT COUNT(session) WHERE role='admin' AND session > now-60  →  0
 
 Штатные файлы не меняются: `eve-ng.lic`, `.online_lic_state`, `.freemium_enforce.lock`, `functions.php`, `api.php`, ionCube-код и сервисы `licserver`/`eve-helper` остаются штатными. Изменение находится только в MySQL.
 
+### Часовой пояс `session-sync`
+
+На стендах, где системный часовой пояс не UTC (например, `Asia/Yekaterinburg`, `+05`), `session-sync` сравнивает `users_session_mem.session` с локальным временем и удаляет запись с запасом, равным смещению пояса. Сессия живёт 60 секунд, поэтому запись исчезает на ближайшем 5-секундном цикле, и пользователя разлогинивает, даже если оба триггера записывают `users.session = 1`.
+
+Проверка и исправление:
+
+```bash
+curl -fLO https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-session-sync-tz-fix.sh
+chmod +x eve-ng-session-sync-tz-fix.sh
+bash eve-ng-session-sync-tz-fix.sh status
+bash eve-ng-session-sync-tz-fix.sh install
+bash eve-ng-session-sync-tz-fix.sh status
+```
+
+Скрипт добавляет systemd drop-in `/etc/systemd/system/session-sync.service.d/99-eve-ng-timezone-utc.conf` с `Environment=TZ=UTC`, сохраняет резервную копию и перезапускает только `session-sync` (без перезагрузки сервера). `rollback` удаляет drop-in. На UTC-стендах вмешательство не требуется.
+
 ## Возможности
 
 - Идемпотентная установка: повторный запуск не меняет уже корректный триггер.
@@ -323,7 +340,8 @@ bash eve-ng-preflight-check.sh
 - что установлена именно **EVE-NG Pro 7.4.0-2-PRO**;
 - доступ к MySQL и базе `eve_ng_db`;
 - наличие таблиц `users`/`users_session_mem` и нужных колонок;
-- какие триггеры этапов 1 и 2 уже установлены;
+- какие триггеры этапов 1 и 2 уже установлены и записывают ли они `users.session = 1` (устаревшие v1.0.0/v2.0.0 со значением `0` дают ошибку);
+- работает ли `session-sync` с `TZ=UTC` на не-UTC стенде; при сдвиге часового пояса preflight укажет команду исправления;
 - активность MySQL и Apache;
 - наличие `www-data`, `unl_wrapper` и правила `sudo` для `www-data`;
 - тип стенда — виртуальная машина (KVM/Proxmox) или физический сервер;
@@ -375,10 +393,15 @@ mysql -u root -p -e "SELECT user,host,plugin FROM mysql.user WHERE user='root';"
 
 > [!WARNING]
 > Если ранее был установлен этап 1 **v1.0.0** и администратора разлогинивает через несколько секунд после входа — обновитесь до **v1.0.1**. Старый триггер записывал `users.session = 0`; новый записывает `1`. Установка поверх старого триггера: `bash eve-ng-admin-session-unlock.sh --force install` либо `rollback`, затем `install`.
+>
+> Если после обновления триггеров `users.session = 1`, но сессия всё равно исчезает за несколько секунд, проверьте часовой пояс: на не-UTC стендах выполните `bash eve-ng-session-sync-tz-fix.sh install`. Подробности — в разделе [Часовой пояс session-sync](#часовой-пояс-session-sync).
 
 ### Если архивы уже скопированы вручную
 
 Если оба архива `eve-ng-admin-session-unlock-v1.0.1.tar.gz` и `eve-ng-node-role-unlock-v2.0.1.tar.gz` уже лежат на сервере (например, в `/opt/unetlab/addons/eve-ng` или `/root`), скопируйте их не нужно — просто распакуйте и установите по порядку:
+
+> [!NOTE]
+> Если вместо них лежат исходные архивы тегов `eve-ng-1.0.1.tar.gz` и `eve-ng-2.0.1.tar.gz`, любой из них содержит оба скрипта актуальных версий. Распакуйте архив и запускайте `eve-ng-admin-session-unlock.sh` и `eve-ng-node-role-unlock.sh` из его каталога; отдельный архив этапа 2 не обязателен, `payload/` уже внутри.
 
 ```bash
 cd /opt/unetlab/addons/eve-ng   # или каталог, куда ты скопировал архивы
@@ -402,6 +425,7 @@ bash eve-ng-node-role-unlock.sh status
 - порядок — сначала этап 1, затем этап 2;
 - запускать скрипты нужно из распакованных каталогов: этапу 2 нужен `payload/` рядом со скриптом;
 - после обеих команд `status` должен показать `v1.0.1` и `v2.0.1` и `[ OK ]`;
+- старый скрипт v1.0.0 тоже печатает `[ OK ]` для своего же устаревшего триггера: проверяйте версию скрипта и тело триггера (должно быть `..., 1, NEW.session`), а не только `[ OK ]`;
 - если старый триггер уже удалён, `--force` всё равно безопасен.
 
 ### Вариант 1: через архив (рекомендуется)
@@ -559,7 +583,7 @@ DROP TRIGGER IF EXISTS trg_eve_license_admin_session_mask;
 | Вход даёт `401 Freemium edition: only administrators may log in (31)` | Учётка имеет роль `editor` или `user` | Создайте учётку с ролью `admin` |
 | Пользователь не входит, ошибка авторизации | У API-созданной локальной учётки пустой `extauth` | `UPDATE users SET extauth='internal', html5=1 WHERE username='...'` |
 | `status` показывает активный лицензионный счётчик > 0 | Триггер отсутствует или не сработал | Проверьте `SHOW TRIGGERS`; в 7.4.0-2-PRO вход обновляет `users.session` через `UPDATE` |
-| После входа `admin` разлогинивает через несколько секунд, `users_session_mem` пропадает | Версия v1.0.0 записывала `users.session = 0`; `session-sync` считал сессию отсутствующей | Обновитесь до v1.0.1: `bash eve-ng-admin-session-unlock.sh --force install` (или `rollback` → `install`) |
+| После входа `admin` разлогинивает через несколько секунд, `users_session_mem` пропадает | Версия v1.0.0/v2.0.0 записывала `users.session = 0`; либо `session-sync` работает без `TZ=UTC` на не-UTC стенде и удаляет запись с запасом по часовому поясу | Обновитесь до v1.0.1/v2.0.1 через `--force install`. Если триггеры уже пишут `1`, выполните `bash eve-ng-session-sync-tz-fix.sh status` и при необходимости `bash eve-ng-session-sync-tz-fix.sh install` |
 | После обновления/восстановления БД лимит вернулся | Триггер пропал | Повторно выполните `install` |
 | Экран лицензии показывает 2 администратора | Это не ошибка патча | Лимит взят из лицензии; скрипт обходит счётчик сессий, а не меняет лицензию |
 | Не работают роли `editor`/`user` | Ограничение freemium | Так задумано; патч его не меняет |
@@ -582,6 +606,11 @@ mysql -e "SHOW TRIGGERS LIKE 'trg_eve_license_admin_session_mask'\G"
 # Лицензионный счётчик и реальные сессии
 mysql eve_ng_db -e "SELECT COUNT(*) AS license_count FROM users WHERE role='admin' AND session > UNIX_TIMESTAMP()-60;"
 mysql eve_ng_db -e "SELECT username, session FROM users_session_mem;"
+
+# Часовой пояс session-sync
+systemctl show -p Environment session-sync
+tr '\0' '\n' < /proc/$(systemctl show -p MainPID --value session-sync)/environ | grep '^TZ='
+bash eve-ng-session-sync-tz-fix.sh status
 
 # Логи
 tail -n 100 /opt/unetlab/data/Logs/php_errors.txt
@@ -642,6 +671,7 @@ bash eve-ng-admin-session-unlock.sh status
 ├── eve-ng-preflight-check.sh
 ├── eve-ng-admin-session-unlock.sh
 ├── eve-ng-node-role-unlock.sh
+├── eve-ng-session-sync-tz-fix.sh
 ├── payload
 │   ├── ic_patch.c
 │   └── ic_patch.so
@@ -655,6 +685,7 @@ bash eve-ng-admin-session-unlock.sh status
 - `eve-ng-preflight-check.sh` — этап 0: цветная проверка версии EVE-NG, MySQL, схемы БД, служб и окружения.
 - `eve-ng-admin-session-unlock.sh` — установщик/проверка/откат этапа 1.
 - `eve-ng-node-role-unlock.sh` — установщик/проверка/откат этапа 2; использует `payload/`.
+- `eve-ng-session-sync-tz-fix.sh` — status/install/rollback systemd drop-in с `TZ=UTC` для `session-sync` на не-UTC стендах.
 - `README.node-role.md` — полная документация этапа 2 (ноды 100, роли `editor`/`user`, runtime-хук, порядок установки и откат).
 - `USER-MANAGEMENT.md` — как добавлять пользователей через веб-интерфейс, API и (как резервный вариант) MySQL.
 - `IMAGE-PACK.md` — состав и установка набора образов Cisco/MikroTik, ссылки на release-ассеты и лицензионные оговорки.
