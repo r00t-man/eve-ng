@@ -16,7 +16,7 @@
 
 | Шаг | Этап | Что делает | Пакет |
 |---|---|---|---|
-| **0** | **Проверка стенда** | Проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД и окружение; при ошибке `1045` подсказывает настройку доступа | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
+| **0** | **Проверка стенда** | Проверяет MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему БД, тела триггеров, `TZ` у `session-sync` и окружение; при ошибке `1045` подсказывает настройку доступа | [eve-ng-preflight-check.sh](https://raw.githubusercontent.com/r00t-man/eve-ng/main/eve-ng-preflight-check.sh) |
 | **1** | **Admin-сессии** | Снимает лимит **2 одновременных admin-сессий** | [eve-ng-admin-session-unlock v1.0.1](https://github.com/r00t-man/eve-ng/releases/tag/v1.0.1) |
 | **2** | **Ноды и роли** | Поднимает лимит **7 → 100**; разрешает `editor`/`user`; сохраняет их роли в API | [eve-ng-node-role-unlock v2.0.1](https://github.com/r00t-man/eve-ng/releases/tag/v2.0.1) |
 
@@ -34,18 +34,60 @@
 
 **Начните с [этапа 0](#этап-0-проверка-стенда).** Он проверит MySQL, версию EVE-NG Pro 7.4.0-2-PRO, схему базы и окружение, чтобы этапы 1 и 2 прошли без ошибок. Только после зелёной проверки переходите к установке.
 
+Готовая последовательность команд для чистого сервера — в разделе [Быстрый старт на новом сервере](#быстрый-старт-на-новом-сервере).
+
 [![Этап 0 — проверить стенд](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%200-%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C%20%D1%81%D1%82%D0%B5%D0%BD%D0%B4-2ea44f?style=for-the-badge)](#этап-0-проверка-стенда)
 [![Этап 1 — admin сессии](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%201-admin%20%D1%81%D0%B5%D1%81%D1%81%D0%B8%D0%B8-1f6feb?style=for-the-badge)](#установка)
 [![Этап 2 — ноды и роли](https://img.shields.io/badge/%D0%AD%D1%82%D0%B0%D0%BF%202-%D0%BD%D0%BE%D0%B4%D1%8B%20%D0%B8%20%D1%80%D0%BE%D0%BB%D0%B8-8957e5?style=for-the-badge)](README.node-role.md)
 [![Образы — набор образов](https://img.shields.io/badge/%D0%9E%D0%B1%D1%80%D0%B0%D0%B7%D1%8B-%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2-6e7781?style=for-the-badge)](IMAGE-PACK.md)
 [![Проверка — журнал проверок](https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0-%D0%B6%D1%83%D1%80%D0%BD%D0%B0%D0%BB%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BE%D0%BA-bf8700?style=for-the-badge)](VERIFICATION.md)
 
+## Быстрый старт на новом сервере
+
+Для чистой EVE-NG Pro **7.4.0-2-PRO**, команды от `root`. Перезагрузка сервера не требуется. Если MySQL root требует пароль (ошибка `1045`), сначала выполните команду из примечания после блока — иначе не сработают `mysqldump` и проверка.
+
+```bash
+cd /root
+git clone https://github.com/r00t-man/eve-ng.git
+cd eve-ng
+sha256sum -c SHA256SUMS
+
+B=/root/eve-ng-backup-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$B"
+mysqldump --single-transaction --routines --triggers --events eve_ng_db > "$B/eve_ng_db.sql"
+
+bash eve-ng-preflight-check.sh
+
+# не-UTC сервер: убрать сдвиг TZ у session-sync; на UTC можно пропустить
+bash eve-ng-session-sync-tz-fix.sh install
+bash eve-ng-preflight-check.sh
+
+bash eve-ng-admin-session-unlock.sh install
+bash eve-ng-admin-session-unlock.sh status
+
+bash eve-ng-node-role-unlock.sh install
+bash eve-ng-node-role-unlock.sh status
+
+bash eve-ng-preflight-check.sh --no-color
+```
+
+Если MySQL вернул `1045`, сначала выполните:
+
+```bash
+(umask 077; mysql_config_editor set --login-path=client --host=localhost --user=root --password)
+```
+
+Этап 2 перезапускает Apache — это штатно. На сервере со старыми патчами используйте `--force install` для этапов 1 и 2. После установки проверьте вход `editor`/`user` и запуск 8-й ноды. Подробные проверки — в разделах [Проверка](#проверка) и [Диагностика](#диагностика).
+
 ## Содержание
 
 <details>
 <summary>Полное содержание</summary>
 
+- [Быстрый старт на новом сервере](#быстрый-старт-на-новом-сервере)
 - [Скачать](#скачать)
+- [Что исправляет каждый этап](#что-исправляет-каждый-этап)
+- [Параметры и действия скриптов](#параметры-и-действия-скриптов)
 - [Проверка целостности](#проверка-целостности)
 - [Что это](#что-это)
 - [Второй этап: ноды и роли](#второй-этап-ноды-и-роли)
@@ -95,6 +137,34 @@ cd eve-ng
 ```
 
 Если репозиторий приватный, используйте `git clone` или скачивание через GitHub со своей учётной записью.
+
+## Что исправляет каждый этап
+
+| Этап | Скрипт | Что исправляет | Что меняет на стенде |
+|---|---|---|---|
+| 0 | `eve-ng-preflight-check.sh` v1.0.1 | Проверяет готовность стенда: версию EVE-NG, MySQL, схему `users`/`users_session_mem`, тела триггеров, `TZ` процесса `session-sync`, службы, sudo и `/dev/kvm`. | Ничего; только чтение. |
+| 1 | `eve-ng-admin-session-unlock.sh` v1.0.1 | Снимает лимит **2 одновременных admin-сессий**. | MySQL-триггер `trg_eve_license_admin_session_mask`: для `role='admin'` пишет `users.session=1`; лицензионный счётчик видит `0`. |
+| 2 | `eve-ng-node-role-unlock.sh` v2.0.1 | Поднимает лимит нод **7 → 100**, разрешает `editor`/`user`, сохраняет их роли в API. | MySQL-триггер `trg_eve_license_editor_user_session_mask`; runtime-хук `ic_patch.so` в Apache и `unl_wrapper`; systemd drop-in и sudoers `env_file`. Перезапускает Apache. |
+| TZ | `eve-ng-session-sync-tz-fix.sh` v1.0.0 | Убирает ранний разлогин на не-UTC стендах: `session-sync` перестаёт удалять `users_session_mem` с запасом по часовому поясу. | systemd drop-in `Environment=TZ=UTC` для `session-sync`; перезапускает только `session-sync`. |
+
+Этап 2 не заменяет этап 1. Этап 1 не поднимает лимит нод и не открывает роли `editor`/`user`. TZ helper не меняет триггеры. Файлы лицензии и зашифрованные PHP-файлы EVE-NG не изменяются; экран лицензии может по-прежнему показывать 2 администратора.
+
+## Параметры и действия скриптов
+
+| Действие / параметр | Где | Что делает |
+|---|---|---|
+| `install` | Этапы 1/2, TZ helper | Создать триггер/хук или добавить `TZ=UTC` для `session-sync`. |
+| `status` / `verify` | Все скрипты | Проверить состояние; код `0` — всё корректно. |
+| `rollback` / `uninstall` | Этапы 1/2, TZ helper | Откатить только этот этап. |
+| `--dry-run` / `-n` | Этапы 1/2, TZ helper | Показать действия без изменений. |
+| `--force` / `-f` | Этапы 1/2 | Заменить старый или конфликтующий триггер (нужно для v1.0.0/v2.0.0). |
+| `--database DB` / `--db DB` | Этапы 1/2 | Указать другое имя БД (по умолчанию `eve_ng_db`). |
+| `--skip-selftest` | Этап 2 | Пропустить HTTP self-test, если HTTP(S) недоступен с хоста. |
+| `--color` / `--no-color` | Этап 0 | Включить или выключить цвет; также работают `NO_COLOR=1` и `FORCE_COLOR=1`. |
+| `-h` / `--help` | Все скрипты | Показать справку. |
+| `EVE_DB_HOST`, `EVE_DB_PORT`, `EVE_DB_USER`, `EVE_DB_PASSWORD`, `EVE_DB_NAME` | Этапы 0/1/2 | Нестандартное подключение к MySQL; по умолчанию локальный Unix-socket, `root`, `eve_ng_db`. |
+
+У этапов 1 и 2 действие по умолчанию — `install`, у TZ helper — `status`.
 
 ## Проверка целостности
 
