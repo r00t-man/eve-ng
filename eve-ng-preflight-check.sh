@@ -5,7 +5,7 @@
 #
 set -u
 
-SCRIPT_VERSION="1.0.0"
+SCRIPT_VERSION="1.0.1"
 EXPECTED_VERSION="7.4.0-2-PRO"
 DB_NAME="${EVE_DB_NAME:-eve_ng_db}"
 DB_HOST="${EVE_DB_HOST:-}"
@@ -27,7 +27,8 @@ case "${1:-}" in
   - версию EVE-NG (ожидается 7.4.0-2-PRO);
   - доступ к MySQL и базе eve_ng_db;
   - таблицы users/users_session_mem и нужные колонки;
-  - состояние установленных триггеров этапов 1 и 2;
+  - состояние установленных триггеров этапов 1 и 2 и их тело (session = 1);
+  - наличие TZ=UTC у session-sync на не-UTC стендах;
   - MySQL и Apache;
   - наличие www-data, unl_wrapper и правила sudo для www-data;
   - тип стенда (физический сервер или виртуальная машина) и наличие /dev/kvm;
@@ -106,6 +107,10 @@ print_info() {
 
 print_section() {
     printf '\n%s%s%s\n' "${BOLD}" "$*" "${RESET}"
+}
+
+normalize_sql() {
+    tr '[:upper:]' '[:lower:]' | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//; s/;$//'
 }
 
 print_section "Этап 0 — проверка стенда EVE-NG Pro"
@@ -212,16 +217,70 @@ if [[ "${DB_OK}" -eq 1 ]]; then
 
     TRIGGER_1="$(run_sql "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='${DB_NAME}' AND TRIGGER_NAME='trg_eve_license_admin_session_mask'" 2>/dev/null || true)"
     TRIGGER_2="$(run_sql "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='${DB_NAME}' AND TRIGGER_NAME='trg_eve_license_editor_user_session_mask'" 2>/dev/null || true)"
+    TRIGGER_1_BODY="$(run_sql "SELECT ACTION_STATEMENT FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='${DB_NAME}' AND TRIGGER_NAME='trg_eve_license_admin_session_mask'" 2>/dev/null || true)"
+    TRIGGER_2_BODY="$(run_sql "SELECT ACTION_STATEMENT FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='${DB_NAME}' AND TRIGGER_NAME='trg_eve_license_editor_user_session_mask'" 2>/dev/null || true)"
+    TRIGGER_1_NORM="$(printf '%s' "${TRIGGER_1_BODY}" | normalize_sql)"
+    TRIGGER_2_NORM="$(printf '%s' "${TRIGGER_2_BODY}" | normalize_sql)"
+    EXPECTED_BODY_1="set new.session = if(new.role = 'admin' and new.session is not null, 1, new.session)"
+    EXPECTED_BODY_2="set new.session = if(new.role in ('editor','user') and new.session is not null, 1, new.session)"
+
     if [[ "${TRIGGER_1}" == "1" ]]; then
-        print_ok "Триггер этапа 1 уже установлен."
+        if [[ "${TRIGGER_1_NORM}" == "${EXPECTED_BODY_1}" ]]; then
+            print_ok "Триггер этапа 1 установлен и записывает users.session = 1."
+        else
+            print_error "Триггер этапа 1 установлен, но его определение не совпадает с v1.0.1 (ожидается users.session = 1)."
+            if [[ "${TRIGGER_1_NORM}" == *", 0, new.session"* ]]; then
+                print_info "Обнаружена устаревшая версия v1.0.0 — триггер записывает users.session = 0."
+            fi
+            print_info "Замените триггер: bash eve-ng-admin-session-unlock.sh --force install"
+        fi
     else
         print_info "Триггер этапа 1 не установлен — будет создан при установке этапа 1."
     fi
+
     if [[ "${TRIGGER_2}" == "1" ]]; then
-        print_ok "Триггер этапа 2 уже установлен."
+        if [[ "${TRIGGER_2_NORM}" == "${EXPECTED_BODY_2}" ]]; then
+            print_ok "Триггер этапа 2 установлен и записывает users.session = 1."
+        else
+            print_error "Триггер этапа 2 установлен, но его определение не совпадает с v2.0.1 (ожидается users.session = 1)."
+            if [[ "${TRIGGER_2_NORM}" == *", 0, new.session"* ]]; then
+                print_info "Обнаружена устаревшая версия v2.0.0 — триггер записывает users.session = 0."
+            fi
+            print_info "Замените триггер: bash eve-ng-node-role-unlock.sh install --force"
+        fi
     else
         print_info "Триггер этапа 2 не установлен — будет создан при установке этапа 2."
     fi
+fi
+
+print_section "Сессии и часовой пояс"
+
+SESSION_SYNC_ACTIVE=0
+SESSION_SYNC_TZ_UTC=0
+SESSION_SYNC_PID=""
+if systemctl is-active --quiet session-sync 2>/dev/null; then
+    SESSION_SYNC_ACTIVE=1
+    SESSION_SYNC_PID="$(systemctl show -p MainPID --value session-sync 2>/dev/null || true)"
+    if [[ "${SESSION_SYNC_PID}" =~ ^[0-9]+$ && "${SESSION_SYNC_PID}" -gt 0 && -r "/proc/${SESSION_SYNC_PID}/environ" ]]; then
+        if tr '\0' '\n' < "/proc/${SESSION_SYNC_PID}/environ" | grep -qE '^TZ=(UTC|Etc/UTC|GMT|UTC0)$'; then
+            SESSION_SYNC_TZ_UTC=1
+        fi
+    fi
+fi
+
+SYSTEM_TZ_NAME="$(timedatectl show -p Timezone --value 2>/dev/null || true)"
+SYSTEM_TZ_OFFSET="$(date +%z)"
+
+if [[ "${SESSION_SYNC_TZ_UTC}" == "1" ]]; then
+    print_ok "session-sync работает с TZ=UTC (системный пояс ${SYSTEM_TZ_NAME:-unknown}, ${SYSTEM_TZ_OFFSET})."
+elif [[ "${SESSION_SYNC_ACTIVE}" == "1" && "${SYSTEM_TZ_OFFSET}" == "+0000" ]]; then
+    print_ok "Системный часовой пояс UTC (${SYSTEM_TZ_NAME:-UTC}, ${SYSTEM_TZ_OFFSET}); сдвиг session-sync не проявляется."
+elif [[ "${SESSION_SYNC_ACTIVE}" == "1" ]]; then
+    print_error "session-sync не имеет TZ=UTC при системном поясе ${SYSTEM_TZ_NAME:-unknown} (${SYSTEM_TZ_OFFSET})."
+    print_info "На не-UTC стендах session-sync удаляет users_session_mem с запасом по часовому поясу: сессии разлогиниваются через несколько секунд после входа."
+    print_info "Исправление: bash eve-ng-session-sync-tz-fix.sh install (systemd drop-in TZ=UTC, перезапускается только session-sync)."
+else
+    print_warn "Служба session-sync не активна; проверку TZ выполнить не удалось."
 fi
 
 print_section "Окружение EVE-NG"
